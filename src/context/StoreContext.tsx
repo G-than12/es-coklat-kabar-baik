@@ -204,7 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!supabase) return;
     const { data } = await supabase
       .from("store_reviews")
-      .select("*")
+      .select("id, product_id, name, rating, comment, created_at")
       .order("created_at", { ascending: false });
     if (data) {
       setReviews(
@@ -212,7 +212,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           id: row.id,
           productId: row.product_id,
           name: row.name,
-          email: row.email,
+          email: "",
           rating: Number(row.rating),
           comment: row.comment,
           createdAt: new Date(row.created_at).toLocaleDateString("id-ID"),
@@ -370,6 +370,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const orderCode = generateOrderCode(orders.length);
 
       if (mode === "supabase" && supabase) {
+        // Order online wajib lewat RPC server agar harga divalidasi di DB & tidak butuh SELECT orders
+        if (input.source === "online") {
+          const { data: rpcOrder, error: rpcErr } = await supabase.rpc(
+            "create_online_order",
+            {
+              p_order_type: input.orderType,
+              p_customer_name: customerName,
+              p_notes: input.notes.trim(),
+              p_items: builtItems.map((i) => ({
+                productId: i.productId,
+                qty: i.qty,
+              })),
+            }
+          );
+
+          if (rpcErr || !rpcOrder) {
+            return {
+              ok: false,
+              message: rpcErr?.message || "Gagal menyimpan pesanan.",
+            };
+          }
+
+          const created = rpcOrder as Order;
+          if (session) setOrders((prev) => [created, ...prev]);
+          return { ok: true, order: created };
+        }
+
         const uniqueCode = `EC-${Date.now().toString().slice(-5)}`;
         const { data: orderRow, error: orderErr } = await supabase
           .from("orders")
