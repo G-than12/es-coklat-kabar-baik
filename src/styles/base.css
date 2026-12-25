@@ -1,0 +1,95 @@
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--warna-latar);
+  color: var(--warna-teks);
+  font-family: "Lato", sans-serif;
+  line-height: 1.8;
+  padding-top: var(--tinggi-total-header);
+}
+
+body.is-admin {
+  padding-top: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Playfair Display", serif;
+  color: var(--warna-judul);
+}
+
+.tombol-utama {
+  border: 1px solid var(--warna-judul);
+  color: var(--warna-judul);
+  padding: 11px 28px;
+  background: transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition:
+    background 0.28s var(--ease-halus),
+    color 0.28s var(--ease-halus),
+    transform 0.25s var(--ease-halus);
+}
+
+.tombol-utama:hover {
+  background: var(--warna-judul);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* Scroll reveal (pakai translate agar tidak bentrok dengan transform: hover) */
+.reveal {
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.6s var(--ease-halus),
+    translate 0.6s var(--ease-halus),
+    transform 0.3s var(--ease-halus),
+    box-shadow 0.3s var(--ease-halus),
+    border-color 0.25s ease;
+}
+
+.reveal.terlihat {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.delay-1 {
+  transition-delay: 0.06s;
+}
+
+.delay-2 {
+  transition-delay: 0.12s;
+}
+
+.delay-3 {
+  transition-delay: 0.18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    translate: 0 0 !important;
+  }
+}

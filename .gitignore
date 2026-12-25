@@ -1,4 +1,9 @@
+node_modules
+dist
+dist-ssr
+*.local
 .DS_Store
 Thumbs.db
-desktop.ini
-*.log
+.env
+.env.*
+!.env.example

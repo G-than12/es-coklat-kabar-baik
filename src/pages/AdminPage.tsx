@@ -1,0 +1,187 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { AdminLogin } from "../components/admin/AdminLogin";
+import { MenuTab } from "../components/admin/MenuTab";
+import { OrdersTab } from "../components/admin/OrdersTab";
+import { PosTab } from "../components/admin/PosTab";
+import { ReceiptModal } from "../components/admin/ReceiptModal";
+import { ReportsTab } from "../components/admin/ReportsTab";
+import { useStore } from "../context/StoreContext";
+import { STORE_INFO } from "../data/products";
+import type { Order } from "../types/store";
+
+type AdminTab = "orders" | "pos" | "menu" | "reports";
+
+export function AdminPage() {
+  const { session, orders, logoutAdmin, resetAdminPassword, loading } =
+    useStore();
+  const [activeTab, setActiveTab] = useState<AdminTab>("orders");
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const accountRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+
+    function handleClickOutside(e: MouseEvent) {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+        setResetNotice(null);
+      }
+    }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setAccountOpen(false);
+        setResetNotice(null);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [accountOpen]);
+
+  if (loading) {
+    return (
+      <div className="admin-login-wrap">
+        <div className="text-muted">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return <AdminLogin />;
+  }
+
+  const pendingCount = orders.filter((o) => o.status === "pending").length;
+  const userInitial = (session.email[0] || "A").toUpperCase();
+
+  async function handleForgotPassword() {
+    if (!session) return;
+    const res = await resetAdminPassword(session.email);
+    setResetNotice(res.message);
+  }
+
+  return (
+    <div className="admin-shell">
+      <div className="admin-accent-strip" aria-hidden="true" />
+      <header className="admin-topbar">
+        <div className="container d-flex justify-content-between align-items-center gap-3">
+          <Link to="/" className="admin-brand">
+            {STORE_INFO.brandName}
+          </Link>
+
+          <div className="d-flex align-items-center gap-3">
+            <Link to="/" className="admin-nav-link">
+              <i className="bi bi-shop" />
+              <span className="d-none d-sm-inline">Storefront</span>
+            </Link>
+
+            <div className="admin-account-wrap" ref={accountRef}>
+              <button
+                type="button"
+                className={`admin-account-btn ${accountOpen ? "aktif" : ""}`}
+                aria-label="Akun admin"
+                aria-expanded={accountOpen}
+                onClick={() => {
+                  setAccountOpen((prev) => !prev);
+                  setResetNotice(null);
+                }}
+              >
+                <span>{userInitial}</span>
+              </button>
+
+              {accountOpen && (
+                <div className="admin-account-menu" role="menu">
+                  <div className="admin-account-header">
+                    <div className="admin-account-role">Administrator</div>
+                    <div className="admin-account-email">{session.email}</div>
+                  </div>
+
+                  {resetNotice && (
+                    <div className="admin-account-notice">{resetNotice}</div>
+                  )}
+
+                  <div className="admin-account-actions">
+                    <button
+                      type="button"
+                      className="admin-account-item"
+                      role="menuitem"
+                      onClick={handleForgotPassword}
+                    >
+                      <i className="bi bi-key" /> Lupa Password
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-account-item logout"
+                      role="menuitem"
+                      onClick={logoutAdmin}
+                    >
+                      <i className="bi bi-box-arrow-right" /> Logout
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="container py-4">
+        <div className="admin-tabs mb-4" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            className={`admin-tab-btn ${activeTab === "orders" ? "aktif" : ""}`}
+            onClick={() => setActiveTab("orders")}
+          >
+            <i className="bi bi-receipt" /> Orders
+            {pendingCount > 0 && (
+              <span className="admin-tab-badge">{pendingCount}</span>
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={`admin-tab-btn ${activeTab === "pos" ? "aktif" : ""}`}
+            onClick={() => setActiveTab("pos")}
+          >
+            <i className="bi bi-grid" /> POS Kasir
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={`admin-tab-btn ${activeTab === "menu" ? "aktif" : ""}`}
+            onClick={() => setActiveTab("menu")}
+          >
+            <i className="bi bi-cup-straw" /> Menu
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className={`admin-tab-btn ${activeTab === "reports" ? "aktif" : ""}`}
+            onClick={() => setActiveTab("reports")}
+          >
+            <i className="bi bi-bar-chart" /> Laporan
+          </button>
+        </div>
+
+        {activeTab === "orders" && (
+          <OrdersTab onPrintReceipt={setReceiptOrder} />
+        )}
+        {activeTab === "pos" && <PosTab onOrderCreated={setReceiptOrder} />}
+        {activeTab === "menu" && <MenuTab />}
+        {activeTab === "reports" && <ReportsTab />}
+      </div>
+
+      <ReceiptModal
+        order={receiptOrder}
+        onClose={() => setReceiptOrder(null)}
+      />
+    </div>
+  );
+}

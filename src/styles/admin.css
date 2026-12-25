@@ -1,0 +1,999 @@
+/* Admin & POS — Warm Editorial Palette (selaras dengan Storefront) */
+.tautan-admin-footer {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9a8f88;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.tautan-admin-footer:hover {
+  color: var(--warna-merah-brand);
+}
+
+/* Sold out overlay on storefront cards */
+.produk-habis .bingkai-gambar img {
+  opacity: 0.55;
+  filter: grayscale(40%);
+}
+
+.label-habis {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  background: var(--warna-merah-brand);
+  color: #fff;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Cart order type switcher & confirmation */
+.pilihan-tipe-order,
+.pos-payment-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.pos-payment-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.opsi-tipe {
+  border: 1px solid var(--warna-garis);
+  background: #fff;
+  color: var(--warna-teks);
+  padding: 8px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.opsi-tipe:hover {
+  border-color: var(--warna-aksen);
+  color: var(--warna-judul);
+}
+
+.opsi-tipe.aktif {
+  background: rgba(169, 31, 35, 0.08);
+  border-color: var(--warna-merah-brand);
+  color: var(--warna-merah-brand);
+}
+
+.konfirmasi-order {
+  text-align: center;
+  padding: 20px 4px;
+}
+
+.ikon-sukses-order {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid #2d6a4f;
+  color: #2d6a4f;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  margin: 0 auto 12px;
+}
+
+.kode-order-konfirmasi {
+  font-family: "Playfair Display", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+  margin-bottom: 8px;
+}
+
+.ringkasan-konfirmasi {
+  border-top: 1px solid var(--warna-garis);
+  border-bottom: 1px solid var(--warna-garis);
+  padding: 12px 0;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.baris-ringkasan {
+  display: flex;
+  justify-content: space-between;
+}
+
+.baris-ringkasan.total {
+  border-top: 1px dashed var(--warna-garis);
+  padding-top: 8px;
+  margin-top: 4px;
+  color: var(--warna-judul);
+}
+
+/* Admin Login */
+.admin-login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--warna-latar);
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-top: 3px solid var(--warna-merah-brand);
+  border-radius: var(--radius-kartu);
+  padding: 36px 32px;
+  box-shadow: var(--bayangan-lembut);
+}
+
+.admin-login-brand {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--warna-merah-brand);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.admin-login-title {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.admin-login-sub {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 18px;
+}
+
+.admin-demo-hint {
+  font-size: 0.82rem;
+  background: var(--warna-latar-sekunder);
+  border: 1px solid var(--warna-garis);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  color: var(--warna-judul);
+}
+
+.admin-alert-error {
+  font-size: 0.84rem;
+  border: 1px solid #d97706;
+  background: rgba(217, 119, 6, 0.08);
+  color: #92400e;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+}
+
+.admin-back-link {
+  font-size: 0.84rem;
+  color: #666;
+  text-decoration: none;
+}
+
+.admin-back-link:hover {
+  color: var(--warna-merah-brand);
+}
+
+/* Admin Shell */
+.admin-shell {
+  min-height: 100vh;
+  background: var(--warna-latar);
+}
+
+.admin-accent-strip {
+  height: 3px;
+  background: var(--warna-merah-brand);
+  position: sticky;
+  top: 0;
+  z-index: 1021;
+}
+
+.admin-topbar {
+  background: rgba(253, 252, 248, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--warna-garis);
+  padding: 14px 0;
+  position: sticky;
+  top: 3px;
+  z-index: 1020;
+}
+
+.admin-brand {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 1.28rem;
+  color: var(--warna-judul);
+  text-decoration: none;
+}
+
+.admin-brand:hover {
+  color: var(--warna-merah-brand);
+}
+
+.admin-nav-link {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warna-judul);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s ease;
+}
+
+.admin-nav-link:hover {
+  color: var(--warna-merah-brand);
+}
+
+/* Account Icon & Dropdown */
+.admin-account-wrap {
+  position: relative;
+}
+
+.admin-account-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(165, 120, 101, 0.45);
+  background: rgba(165, 120, 101, 0.12);
+  color: var(--warna-judul);
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-account-btn:hover,
+.admin-account-btn.aktif {
+  background: var(--warna-merah-brand);
+  border-color: var(--warna-merah-brand);
+  color: #fff;
+}
+
+.admin-account-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 250px;
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-radius: 14px;
+  box-shadow: 0 16px 36px rgba(62, 43, 38, 0.12);
+  overflow: hidden;
+  z-index: 1030;
+  animation: fadeSlideMenu 0.18s var(--ease-halus);
+}
+
+@keyframes fadeSlideMenu {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-account-header {
+  padding: 14px 16px;
+  background: var(--warna-latar-sekunder);
+  border-bottom: 1px solid var(--warna-garis);
+}
+
+.admin-account-role {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--warna-aksen);
+  margin-bottom: 2px;
+}
+
+.admin-account-email {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+  word-break: break-all;
+}
+
+.admin-account-notice {
+  padding: 10px 16px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #2d6a4f;
+  background: rgba(45, 106, 79, 0.06);
+  border-bottom: 1px solid var(--warna-garis);
+}
+
+.admin-account-actions {
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+}
+
+.admin-account-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--warna-teks);
+  font-size: 0.86rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-account-item:hover {
+  background: var(--warna-latar-sekunder);
+  color: var(--warna-judul);
+}
+
+.admin-account-item.logout {
+  color: var(--warna-merah-brand);
+}
+
+.admin-account-item.logout:hover {
+  background: rgba(169, 31, 35, 0.08);
+  color: var(--warna-merah-brand);
+}
+
+/* Editorial Underline Tabs (selaras dengan storefront nav-tabs) */
+.admin-tabs {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--warna-garis);
+}
+
+.admin-tab-btn {
+  position: relative;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #777;
+  padding: 12px 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-tab-btn:hover {
+  color: var(--warna-judul);
+}
+
+.admin-tab-btn.aktif {
+  color: var(--warna-merah-brand);
+  border-bottom-color: var(--warna-merah-brand);
+}
+
+.admin-tab-badge {
+  background: var(--warna-merah-brand);
+  color: #fff;
+  font-size: 0.65rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+/* Common Admin Controls */
+.admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.admin-filter-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-pill {
+  border: 1px solid var(--warna-garis);
+  background: #fff;
+  color: #666;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-pill:hover {
+  border-color: var(--warna-aksen);
+  color: var(--warna-judul);
+}
+
+.admin-pill.aktif {
+  background: rgba(165, 120, 101, 0.14);
+  border-color: var(--warna-aksen);
+  color: var(--warna-judul);
+}
+
+.admin-pill-count {
+  opacity: 0.72;
+  margin-left: 3px;
+}
+
+.admin-btn-primary,
+.admin-btn-outline,
+.admin-btn-danger {
+  padding: 7px 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.admin-btn-primary {
+  background: var(--warna-merah-brand);
+  color: #fff;
+  border: 1px solid var(--warna-merah-brand);
+}
+
+.admin-btn-primary:hover {
+  background: #8f171b;
+  border-color: #8f171b;
+}
+
+.admin-btn-outline {
+  background: #fff;
+  color: var(--warna-judul);
+  border: 1px solid var(--warna-garis);
+}
+
+.admin-btn-outline:hover:not(:disabled) {
+  border-color: var(--warna-aksen);
+  color: var(--warna-merah-brand);
+}
+
+.admin-btn-danger {
+  background: transparent;
+  color: var(--warna-merah-brand);
+  border: 1px solid rgba(169, 31, 35, 0.4);
+}
+
+.admin-btn-danger:hover {
+  background: var(--warna-merah-brand);
+  border-color: var(--warna-merah-brand);
+  color: #fff;
+}
+
+.admin-empty {
+  text-align: center;
+  padding: 56px 24px;
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  box-shadow: 0 8px 22px rgba(62, 43, 38, 0.04);
+  color: #777;
+}
+
+.admin-empty i {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 10px;
+  color: var(--warna-aksen);
+}
+
+.admin-panel-card,
+.admin-order-card,
+.pos-bill-card,
+.admin-kpi-card {
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  padding: 22px;
+  box-shadow: 0 8px 22px rgba(62, 43, 38, 0.045);
+}
+
+.admin-kpi-card {
+  border-top: 2px solid var(--warna-aksen);
+}
+
+.admin-section-title {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+/* Order Cards */
+.admin-order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--warna-garis);
+}
+
+.admin-order-code {
+  font-family: "Playfair Display", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-source-tag {
+  font-family: "Lato", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid var(--warna-garis);
+  color: #666;
+}
+
+.admin-source-tag.online {
+  border-color: var(--warna-aksen);
+  color: var(--warna-aksen);
+}
+
+.admin-order-meta {
+  font-size: 0.82rem;
+  color: #777;
+}
+
+.admin-status-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid var(--warna-garis);
+}
+
+.admin-status-badge.pending {
+  border-color: #d97706;
+  color: #92400e;
+  background: rgba(217, 119, 6, 0.08);
+}
+
+.admin-status-badge.preparing {
+  border-color: var(--warna-aksen);
+  color: var(--warna-judul);
+  background: rgba(165, 120, 101, 0.12);
+}
+
+.admin-status-badge.completed {
+  border-color: #2d6a4f;
+  color: #2d6a4f;
+  background: rgba(45, 106, 79, 0.08);
+}
+
+.admin-status-badge.cancelled {
+  border-color: #ccc;
+  color: #888;
+}
+
+.admin-order-items {
+  padding: 12px 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.admin-order-item {
+  display: flex;
+  justify-content: space-between;
+}
+
+.admin-order-note {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: #777;
+  font-style: italic;
+}
+
+.admin-order-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--warna-garis);
+}
+
+.admin-order-total {
+  font-family: "Playfair Display", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+}
+
+.admin-order-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* POS Tab */
+.pos-product-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--warna-garis);
+  background: #fff;
+  border-radius: var(--radius-kartu);
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(62, 43, 38, 0.04);
+  transition: transform 0.25s var(--ease-halus), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.pos-product-btn:hover:not(:disabled) {
+  transform: translateY(-4px);
+  border-color: var(--warna-aksen);
+  box-shadow: var(--bayangan-lembut);
+}
+
+.pos-product-btn.habis {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pos-product-btn img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.pos-product-info {
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  width: 100%;
+}
+
+.pos-product-name {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 1.02rem;
+  line-height: 1.3;
+  color: var(--warna-judul);
+  margin-bottom: 4px;
+}
+
+.pos-product-price {
+  font-size: 0.85rem;
+  color: #777;
+}
+
+.pos-bill-title {
+  font-size: 1.3rem;
+  color: var(--warna-merah-brand);
+  margin-bottom: 14px;
+}
+
+.pos-bill-empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: #888;
+  font-size: 0.9rem;
+  border: 1px dashed var(--warna-garis);
+  background: var(--warna-latar-sekunder);
+}
+
+.pos-bill-lines {
+  display: grid;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.pos-bill-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--warna-garis);
+}
+
+.pos-line-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+}
+
+.pos-line-sub {
+  font-size: 0.78rem;
+  color: #777;
+}
+
+.pos-line-total {
+  min-width: 82px;
+  text-align: right;
+  font-size: 0.86rem;
+}
+
+.pos-quick-cash {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.pos-quick-cash button {
+  border: 1px solid var(--warna-garis);
+  background: var(--warna-latar-sekunder);
+  color: var(--warna-judul);
+  padding: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.pos-quick-cash button:hover {
+  border-color: var(--warna-merah-brand);
+  color: var(--warna-merah-brand);
+}
+
+.pos-change-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #2d6a4f;
+}
+
+/* Menu Tab */
+.admin-upload-dropzone {
+  width: 100%;
+  border: 1.5px dashed rgba(165, 120, 101, 0.5);
+  background: var(--warna-latar-sekunder);
+  border-radius: 14px;
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--warna-judul);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.admin-upload-dropzone:hover {
+  border-color: var(--warna-merah-brand);
+  background: rgba(169, 31, 35, 0.04);
+}
+
+.admin-upload-dropzone i {
+  font-size: 1.8rem;
+  color: var(--warna-aksen);
+}
+
+.admin-upload-dropzone strong {
+  font-size: 0.88rem;
+}
+
+.admin-upload-dropzone span {
+  font-size: 0.76rem;
+  color: #888;
+}
+
+.admin-upload-preview {
+  border: 1px solid var(--warna-garis);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.admin-upload-preview img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-upload-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--warna-garis);
+  background: var(--warna-latar-sekunder);
+}
+
+.admin-upload-filename {
+  font-size: 0.78rem;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-menu-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--warna-garis);
+}
+
+.admin-table th {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warna-aksen);
+  font-weight: 700;
+}
+
+.admin-status-toggle {
+  border: 1px solid var(--warna-garis);
+  padding: 4px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.admin-status-toggle.tersedia {
+  border-color: #2d6a4f;
+  color: #2d6a4f;
+  background: rgba(45, 106, 79, 0.08);
+}
+
+.admin-status-toggle.habis {
+  border-color: var(--warna-merah-brand);
+  color: var(--warna-merah-brand);
+  background: rgba(169, 31, 35, 0.08);
+}
+
+/* Reports Tab */
+.admin-kpi-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warna-aksen);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.admin-kpi-value {
+  font-family: "Playfair Display", serif;
+  font-size: 1.55rem;
+  color: var(--warna-judul);
+}
+
+.admin-bar-track {
+  height: 8px;
+  background: var(--warna-latar-sekunder);
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.admin-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--warna-aksen), var(--warna-merah-brand));
+  border-radius: 999px;
+}
+
+/* Thermal Receipt Modal */
+.receipt-card {
+  width: 100%;
+  max-width: 340px;
+  background: #fff;
+  padding: 24px 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.receipt-printable {
+  font-family: "Lato", monospace;
+  font-size: 0.84rem;
+  color: #111;
+}
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.receipt-brand {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.receipt-meta {
+  font-size: 0.76rem;
+  color: #666;
+}
+
+.receipt-divider {
+  border-top: 1px dashed #bbb;
+  margin: 10px 0;
+}
+
+.receipt-row,
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.receipt-total {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.receipt-footer {
+  text-align: center;
+  font-size: 0.76rem;
+  color: #666;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #receiptArea,
+  #receiptArea * {
+    visibility: visible;
+  }
+
+  #receiptArea {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    padding: 8mm;
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

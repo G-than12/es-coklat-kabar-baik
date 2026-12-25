@@ -1,0 +1,104 @@
+.kartu-testimoni {
+  height: 100%;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-kartu);
+  padding: 28px 26px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.045);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.3s var(--ease-halus),
+    box-shadow 0.3s var(--ease-halus),
+    border-color 0.28s ease;
+}
+
+.kartu-testimoni::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--warna-merah-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-halus);
+}
+
+.kartu-testimoni:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 20px 38px rgba(62, 43, 38, 0.11);
+  border-color: rgba(165, 120, 101, 0.35);
+}
+
+.kartu-testimoni:hover::after {
+  transform: scaleX(1);
+}
+
+.kartu-testimoni .bintang {
+  letter-spacing: 0.18em;
+  font-size: 0.88rem;
+  color: var(--warna-aksen);
+  margin-bottom: 14px;
+  line-height: 1;
+}
+
+.kartu-testimoni .kutip {
+  margin: 0 0 20px;
+  color: #555;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  font-style: italic;
+}
+
+.kartu-testimoni .profil {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.kartu-testimoni .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(165, 120, 101, 0.14);
+  border: 1px solid rgba(165, 120, 101, 0.25);
+  color: var(--warna-judul);
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  flex: 0 0 44px;
+  transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+}
+
+.kartu-testimoni:hover .avatar {
+  background: var(--warna-judul);
+  border-color: var(--warna-judul);
+  color: #fff;
+}
+
+.kartu-testimoni .nama {
+  font-weight: 700;
+  color: var(--warna-judul);
+  line-height: 1.2;
+}
+
+.kartu-testimoni .role {
+  font-size: 0.88rem;
+  color: #777;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+@media (max-width: 992px) {
+  .kartu-testimoni {
+    padding: 24px 22px;
+  }
+}

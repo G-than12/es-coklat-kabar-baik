@@ -1,60 +1,38 @@
-# Es Coklat Kabar Baik
+# Es Coklat Kabar Baik — Storefront & Admin POS
 
-Website landing page dan katalog produk untuk **Es Coklat Kabar Baik** (Pekalongan Town Square). Dibangun dengan HTML5, CSS3 modular, Bootstrap 5, dan Vanilla JavaScript dengan gaya editorial minimalis.
+Aplikasi web terpadu untuk **Es Coklat Kabar Baik** (Pekalongan Town Square) yang dibangun dengan **React + Vite + TypeScript** dan siap terhubung ke **Supabase** (Auth, Database PostgreSQL, Realtime Orders, & Row Level Security).
 
-## Fitur
+## Fitur Utama
 
-- **Landing Page Editorial:** Hero section, filosofi brand, menu signature, galeri foto, testimoni pelanggan, dan formulir kontak.
-- **Quick View Modal:** Pratinjau cepat tiap varian produk (Original, Oreo, Cheese Chocolate) yang tersinkronisasi dari satu sumber data (`produk-signature.js`), lengkap dengan tombol *Add to Order*.
-- **Keranjang Mini & Checkout WhatsApp:** Tambah produk dari modal *Quick View* atau halaman detail produk, atur jumlah (`−` / `+`), isi nama & catatan opsional, tersimpan otomatis di `localStorage`, lalu *Checkout via WhatsApp* dengan rekap pesanan & total harga otomatis.
-- **Gallery Lightbox:** Klik foto pada galeri untuk memperbesar dengan dukungan navigasi tombol & keyboard (`Esc`, `←`, `→`).
-- **Halaman Detail Produk:** Halaman terpisah untuk masing-masing menu lengkap dengan thumbnail switcher, tab informasi, produk terkait, tombol *Order via WhatsApp* otomatis terisi, dan form ulasan pelanggan.
-- **Navigasi Interaktif & Favicon:** Sticky header yang menyusut saat scroll, active nav highlight (*scrollspy*), scroll progress bar tipis, tombol *back to top*, animasi *scroll reveal* halus, serta favicon SVG khusus (`images/favicon.svg`).
-- **Validasi Form:** Validasi sisi klien pada formulir kontak dan ulasan pelanggan dengan pesan status yang jelas.
+### Storefront (`/` & `/produk/:slug`)
+- **Desain Editorial Minimalis:** Palet warna hangat (`#fdfcf8`, `#3e2b26`, `#a91f23`), Playfair Display + Lato, animasi scroll reveal halus, scrollspy navbar, dan gallery lightbox interaktif.
+- **Quick View & Detail Produk:** Thumbnail switcher, tab deskripsi/info/ulasan, dan status **Sold Out** yang otomatis tersinkron dengan panel Admin.
+- **Keranjang Belanja (`CartDrawer`):** Tersimpan di `localStorage`, pilihan *Takeaway / Dine-in*, tombol **`Place Order`** (masuk real-time ke antrean `/admin` + kode pesanan `EC-xxx`) serta opsi **`Order via WhatsApp`**.
 
-## Struktur Proyek
+### Admin & Kasir POS (`/admin`)
+- **Login Aman:** Menggunakan **Supabase Auth** saat `.env.local` terkonfigurasi, atau **Mode Lokal (Demo)** otomatis (`admin@escoklat.id` / `admin123`) untuk uji coba langsung.
+- **Orders (Antrean Real-Time):** Terima pesanan online & POS, filter status (`Pending`, `Diproses`, `Selesai`, `Batal`), dan cetak struk.
+- **POS Kasir (Walk-in):** Input pesanan cepat, pilih metode bayar (**Tunai / QRIS / Transfer**), tombol uang cepat (*Pas / 20K / 50K / 100K*), hitung kembalian otomatis, dan **cetak struk thermal** (`window.print()`).
+- **Kelola Menu:** Edit harga, tambah menu baru, dan toggle **Tersedia / Habis** yang langsung berefek di storefront.
+- **Laporan:** Ringkasan omzet, total order, cup terjual, menu terlaris, riwayat transaksi, dan **Export CSV**.
 
-```text
-COKLAT/
-├── index.html
-├── produk-original.html
-├── produk-oreo.html
-├── produk-cheese.html
-├── images/
-│   └── favicon.svg
-└── assets/
-    ├── css/
-    │   ├── 00-variables.css        # Design tokens & variabel CSS global
-    │   ├── 01-base.css             # Typography, scroll reveal & reduced-motion
-    │   ├── 10-buttons.css          # Komponen tombol bersama
-    │   ├── 20-product-detail.css   # Styling halaman detail produk
-    │   ├── 25-cart.css             # Drawer keranjang, badge & toast
-    │   ├── 30-tabs.css             # Tab informasi produk
-    │   ├── 40-related-products.css # Produk terkait & modal produk
-    │   ├── 50-reviews.css          # Form & rating ulasan
-    │   ├── 90-responsive.css       # Breakpoint halaman produk
-    │   └── landing/                # Stylesheet khusus landing page
-    │       ├── layout.css
-    │       ├── signature.css
-    │       ├── gallery.css
-    │       ├── testimonials.css
-    │       └── contact.css
-    └── js/
-        ├── 00-no-js.js             # Toggle class no-js -> js
-        ├── core/
-        │   └── utils.js            # Helper validasi email, delay & onReady
-        ├── data/
-        │   └── produk-signature.js # Single source of truth data produk
-        └── features/
-            ├── header.js           # Shrink header, scrollspy, progress & reveal
-            ├── quick-view.js       # Modal Quick View terpadu (landing & produk)
-            ├── cart.js             # Keranjang localStorage & checkout WhatsApp
-            ├── gallery-lightbox.js # Lightbox galeri foto
-            ├── contact-form.js     # Validasi & simulasi kirim form kontak
-            ├── review-form.js      # Validasi & simulasi kirim form ulasan
-            └── thumbnail-switcher.js
+## Menjalankan Secara Lokal
+
+```bash
+npm install
+npm run dev
 ```
 
-## Cara Menjalankan
+Buka:
+- Storefront: `http://localhost:5173/`
+- Admin & POS: `http://localhost:5173/admin`
 
-Proyek ini adalah website statis tanpa proses build. Cukup buka `index.html` langsung di browser, atau jalankan menggunakan server lokal (misalnya ekstensi **Live Server** di VS Code).
+*(Tanpa konfigurasi Supabase, aplikasi otomatis berjalan dalam **Local Demo Mode** dan tetap sinkron antar tab browser — cocok untuk mencoba seluruh alur pesanan dari `/` ke `/admin`!)*
+
+## Menghubungkan ke Supabase (Mode Live / Produksi)
+
+1. Buat project baru gratis di [Supabase](https://supabase.com/).
+2. Buka **SQL Editor**, paste seluruh isi [`supabase/schema.sql`](supabase/schema.sql), lalu klik **Run**.
+3. Buka **Authentication → Users → Add user** dan buat 1 akun admin (Email + Password).
+4. Salin `.env.example` menjadi `.env.local`, lalu isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` dari **Project Settings → API**.
+5. Restart `npm run dev` — badge di `/admin` otomatis berubah menjadi **Supabase Live**.
