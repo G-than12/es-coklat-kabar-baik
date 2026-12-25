@@ -251,7 +251,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           id: row.id,
           orderCode: row.order_code,
           source: row.source,
-          outlet: row.outlet === "batang" ? "batang" : "pekalongan",
           orderType: row.order_type,
           customerName: row.customer_name,
           notes: row.notes || "",
@@ -491,7 +490,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 productId: i.productId,
                 qty: i.qty,
               })),
-              p_outlet: input.outlet,
             }
           );
 
@@ -513,7 +511,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           .insert({
             order_code: uniqueCode,
             source: input.source,
-            outlet: input.outlet,
             order_type: input.orderType,
             customer_name: customerName,
             notes: input.notes.trim(),
@@ -549,7 +546,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           id: orderRow.id,
           orderCode: orderRow.order_code,
           source: orderRow.source,
-          outlet: orderRow.outlet === "batang" ? "batang" : "pekalongan",
           orderType: orderRow.order_type,
           customerName: orderRow.customer_name,
           notes: orderRow.notes || "",
@@ -570,7 +566,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         id: `ord-${Date.now()}`,
         orderCode,
         source: input.source,
-        outlet: input.outlet,
         orderType: input.orderType,
         customerName,
         notes: input.notes.trim(),

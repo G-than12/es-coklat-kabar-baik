@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
-import type { Order, OrderType, Outlet, PaymentMethod } from "../../types/store";
+import type { Order, OrderType, PaymentMethod } from "../../types/store";
 
 interface PosLine {
   productId: string;
@@ -16,7 +16,6 @@ export function PosTab({ onOrderCreated }: PosTabProps) {
   const { products, createOrder, getProduct } = useStore();
   const [lines, setLines] = useState<PosLine[]>([]);
   const [orderType, setOrderType] = useState<OrderType>("takeaway");
-  const [outlet, setOutlet] = useState<Outlet>("pekalongan");
   const [customerName, setCustomerName] = useState("");
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("tunai");
@@ -76,7 +75,6 @@ export function PosTab({ onOrderCreated }: PosTabProps) {
     setSubmitting(true);
     const res = await createOrder({
       source: "pos",
-      outlet,
       orderType,
       customerName,
       notes,
@@ -173,23 +171,6 @@ export function PosTab({ onOrderCreated }: PosTabProps) {
           )}
 
           <div className="pilihan-tipe-order mt-3">
-            <button
-              type="button"
-              className={`opsi-tipe ${outlet === "pekalongan" ? "aktif" : ""}`}
-              onClick={() => setOutlet("pekalongan")}
-            >
-              Pekalongan
-            </button>
-            <button
-              type="button"
-              className={`opsi-tipe ${outlet === "batang" ? "aktif" : ""}`}
-              onClick={() => setOutlet("batang")}
-            >
-              Batang
-            </button>
-          </div>
-
-          <div className="pilihan-tipe-order mt-2">
             <button
               type="button"
               className={`opsi-tipe ${orderType === "takeaway" ? "aktif" : ""}`}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "../context/CartContext";
 import { useStore } from "../context/StoreContext";
 import { formatIDR } from "../data/products";
-import type { Order, OrderType, Outlet } from "../types/store";
+import type { Order, OrderType } from "../types/store";
 
 export function CartDrawer() {
   const {
@@ -20,7 +20,6 @@ export function CartDrawer() {
   const [customerName, setCustomerName] = useState("");
   const [notes, setNotes] = useState("");
   const [orderType, setOrderType] = useState<OrderType>("takeaway");
-  const [outlet, setOutlet] = useState<Outlet>("pekalongan");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
@@ -43,7 +42,6 @@ export function CartDrawer() {
     setSubmitting(true);
     const res = await createOrder({
       source: "online",
-      outlet,
       orderType,
       customerName,
       notes,
@@ -200,27 +198,6 @@ export function CartDrawer() {
               </div>
 
               <div className="footer-keranjang">
-                <div className="pilihan-tipe-order mb-2">
-                  <button
-                    type="button"
-                    className={`opsi-tipe ${
-                      outlet === "pekalongan" ? "aktif" : ""
-                    }`}
-                    onClick={() => setOutlet("pekalongan")}
-                  >
-                    Pekalongan
-                  </button>
-                  <button
-                    type="button"
-                    className={`opsi-tipe ${
-                      outlet === "batang" ? "aktif" : ""
-                    }`}
-                    onClick={() => setOutlet("batang")}
-                  >
-                    Batang
-                  </button>
-                </div>
-
                 <div className="pilihan-tipe-order mb-2">
                   <button
                     type="button"

@@ -135,7 +135,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
             `- ${item.productName} x${item.qty} (${formatIDR(item.subtotal)})`
           );
         });
-        lines.push(`Outlet: ${order.outlet === "batang" ? "Batang" : "Pekalongan"}`);
         lines.push(`Tipe: ${order.orderType === "dine_in" ? "Dine-in" : "Takeaway"}`);
         lines.push(`Total: ${formatIDR(order.totalAmount)}`);
         if (order.customerName) lines.push(`Nama: ${order.customerName}`);

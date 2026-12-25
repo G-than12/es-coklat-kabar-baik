@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
-import type { Outlet, PaymentMethod } from "../../types/store";
+import type { PaymentMethod } from "../../types/store";
 
 type DateRange = "today" | "7days" | "all";
 type PaymentFilter = "all" | PaymentMethod;
@@ -23,7 +23,6 @@ const PAYMENT_LABELS: Record<PaymentFilter, string> = {
 export function ReportsTab() {
   const { orders } = useStore();
   const [range, setRange] = useState<DateRange>("all");
-  const [outletFilter, setOutletFilter] = useState<"all" | Outlet>("all");
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
 
   const filteredOrders = useMemo(() => {
@@ -44,13 +43,12 @@ export function ReportsTab() {
       if (range !== "all" && new Date(o.createdAt).getTime() < cutoff) {
         return false;
       }
-      if (outletFilter !== "all" && o.outlet !== outletFilter) return false;
       if (paymentFilter !== "all" && o.paymentMethod !== paymentFilter) {
         return false;
       }
       return true;
     });
-  }, [orders, outletFilter, paymentFilter, range]);
+  }, [orders, paymentFilter, range]);
 
   const stats = useMemo(() => {
     const valid = filteredOrders.filter((o) => o.status !== "cancelled");
@@ -108,7 +106,6 @@ export function ReportsTab() {
     const header = [
       "Order Code",
       "Waktu",
-      "Cabang",
       "Sumber",
       "Tipe",
       "Pelanggan",
@@ -120,7 +117,6 @@ export function ReportsTab() {
     const rows = filteredOrders.map((o) => [
       o.orderCode,
       new Date(o.createdAt).toLocaleString("id-ID"),
-      o.outlet,
       o.source,
       o.orderType,
       `"${o.customerName.replace(/"/g, '""')}"`,
@@ -134,7 +130,7 @@ export function ReportsTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `laporan-es-coklat-${outletFilter}-${paymentFilter}-${range}-${new Date()
+    a.download = `laporan-es-coklat-${paymentFilter}-${range}-${new Date()
       .toISOString()
       .slice(0, 10)}.csv`;
     a.click();
@@ -154,23 +150,6 @@ export function ReportsTab() {
                 onClick={() => setRange(key)}
               >
                 {RANGE_LABELS[key]}
-              </button>
-            ))}
-          </div>
-
-          <div className="admin-filter-group">
-            {(["all", "pekalongan", "batang"] as const).map((branch) => (
-              <button
-                key={branch}
-                type="button"
-                className={`admin-pill ${outletFilter === branch ? "aktif" : ""}`}
-                onClick={() => setOutletFilter(branch)}
-              >
-                {branch === "all"
-                  ? "Semua Cabang"
-                  : branch === "pekalongan"
-                    ? "Pekalongan"
-                    : "Batang"}
               </button>
             ))}
           </div>
@@ -239,10 +218,7 @@ export function ReportsTab() {
             <div className="d-grid gap-2 small">
               {(["tunai", "qris", "transfer", "belum_bayar"] as const).map(
                 (method) => (
-                  <div
-                    className="d-flex justify-content-between"
-                    key={method}
-                  >
+                  <div className="d-flex justify-content-between" key={method}>
                     <span className="text-muted">{PAYMENT_LABELS[method]}</span>
                     <strong>{formatIDR(stats.paymentBreakdown[method])}</strong>
                   </div>
@@ -298,7 +274,6 @@ export function ReportsTab() {
                   <thead>
                     <tr>
                       <th>Kode</th>
-                      <th>Cabang</th>
                       <th>Pelanggan</th>
                       <th>Bayar</th>
                       <th>Total</th>
@@ -309,7 +284,6 @@ export function ReportsTab() {
                     {filteredOrders.slice(0, 15).map((o) => (
                       <tr key={o.id}>
                         <td className="fw-bold">{o.orderCode}</td>
-                        <td className="small text-capitalize">{o.outlet}</td>
                         <td>{o.customerName}</td>
                         <td className="text-uppercase small">
                           {o.paymentMethod.replace("_", " ")}

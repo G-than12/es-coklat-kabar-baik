@@ -293,7 +293,7 @@ export function HomePage() {
                       <i className="bi bi-geo-alt" />
                     </div>
                     <div>
-                      <div className="label-info-kontak">Outlet Pekalongan</div>
+                      <div className="label-info-kontak">Outlet</div>
                       <div className="nilai-info-kontak">
                         {STORE_INFO.outletPekalongan}
                       </div>
@@ -301,18 +301,6 @@ export function HomePage() {
                   </div>
 
                   <div className="baris-info-kontak">
-                    <div className="ikon-info-kontak">
-                      <i className="bi bi-geo-alt" />
-                    </div>
-                    <div>
-                      <div className="label-info-kontak">Outlet Batang</div>
-                      <div className="nilai-info-kontak">
-                        {STORE_INFO.outletBatang}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="baris-info-kontak info-span-2">
                     <div className="ikon-info-kontak">
                       <i className="bi bi-house-heart" />
                     </div>

@@ -2,8 +2,8 @@ import type { GalleryItem, Product, Testimonial } from "../types/store";
 
 export const STORE_INFO = {
   brandName: "Es Coklat Kabar Baik",
-  location: "Alun-Alun Pekalongan • Jl. Kyai Sambong, Batang",
-  promoText: "Premium Chocolate Drink • Alun-Alun Pekalongan & Batang",
+  location: "Alun-Alun Pekalongan",
+  promoText: "Premium Chocolate Drink • Alun-Alun Pekalongan",
   whatsappNumber: "62895361066847",
   phoneDisplay: "+62 895-3610-66847",
   email: "escoklatkabarbaik@gmail.com",
@@ -11,7 +11,6 @@ export const STORE_INFO = {
   tiktokUrl: "https://tiktok.com/",
   facebookUrl: "https://facebook.com/",
   outletPekalongan: "Alun-Alun Pekalongan, Jawa Tengah",
-  outletBatang: "Jl. Kyai Sambong, Batang, Jawa Tengah",
   homeProduction:
     "Dragon Jaya Travel — Jl. Alun-alun Utara No. 7, Keputran, Pekalongan Timur, Jawa Tengah 51127",
 } as const;
