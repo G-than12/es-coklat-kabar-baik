@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
+import type { Outlet, PaymentMethod } from "../../types/store";
 
 type DateRange = "today" | "7days" | "all";
+type PaymentFilter = "all" | PaymentMethod;
 
 const RANGE_LABELS: Record<DateRange, string> = {
   today: "Hari Ini",
@@ -10,12 +12,21 @@ const RANGE_LABELS: Record<DateRange, string> = {
   all: "Semua",
 };
 
+const PAYMENT_LABELS: Record<PaymentFilter, string> = {
+  all: "Semua Bayar",
+  tunai: "Tunai",
+  qris: "QRIS",
+  transfer: "Transfer",
+  belum_bayar: "Belum Bayar",
+};
+
 export function ReportsTab() {
   const { orders } = useStore();
   const [range, setRange] = useState<DateRange>("all");
+  const [outletFilter, setOutletFilter] = useState<"all" | Outlet>("all");
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
 
   const filteredOrders = useMemo(() => {
-    if (range === "all") return orders;
     const now = new Date();
     const startOfToday = new Date(
       now.getFullYear(),
@@ -25,10 +36,21 @@ export function ReportsTab() {
     const cutoff =
       range === "today"
         ? startOfToday
-        : startOfToday - 6 * 24 * 60 * 60 * 1000;
+        : range === "7days"
+          ? startOfToday - 6 * 24 * 60 * 60 * 1000
+          : 0;
 
-    return orders.filter((o) => new Date(o.createdAt).getTime() >= cutoff);
-  }, [orders, range]);
+    return orders.filter((o) => {
+      if (range !== "all" && new Date(o.createdAt).getTime() < cutoff) {
+        return false;
+      }
+      if (outletFilter !== "all" && o.outlet !== outletFilter) return false;
+      if (paymentFilter !== "all" && o.paymentMethod !== paymentFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [orders, outletFilter, paymentFilter, range]);
 
   const stats = useMemo(() => {
     const valid = filteredOrders.filter((o) => o.status !== "cancelled");
@@ -43,7 +65,15 @@ export function ReportsTab() {
       string,
       { name: string; qty: number; revenue: number }
     >();
+    const paymentBreakdown: Record<PaymentMethod, number> = {
+      tunai: 0,
+      qris: 0,
+      transfer: 0,
+      belum_bayar: 0,
+    };
+
     valid.forEach((order) => {
+      paymentBreakdown[order.paymentMethod] += order.totalAmount;
       order.items.forEach((item) => {
         const prev = productMap.get(item.productId) || {
           name: item.productName,
@@ -70,6 +100,7 @@ export function ReportsTab() {
       avgOrder,
       topProducts,
       maxQty,
+      paymentBreakdown,
     };
   }, [filteredOrders]);
 
@@ -77,6 +108,7 @@ export function ReportsTab() {
     const header = [
       "Order Code",
       "Waktu",
+      "Cabang",
       "Sumber",
       "Tipe",
       "Pelanggan",
@@ -88,6 +120,7 @@ export function ReportsTab() {
     const rows = filteredOrders.map((o) => [
       o.orderCode,
       new Date(o.createdAt).toLocaleString("id-ID"),
+      o.outlet,
       o.source,
       o.orderType,
       `"${o.customerName.replace(/"/g, '""')}"`,
@@ -101,7 +134,7 @@ export function ReportsTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `laporan-es-coklat-${range}-${new Date()
+    a.download = `laporan-es-coklat-${outletFilter}-${paymentFilter}-${range}-${new Date()
       .toISOString()
       .slice(0, 10)}.csv`;
     a.click();
@@ -111,17 +144,51 @@ export function ReportsTab() {
   return (
     <div>
       <div className="admin-toolbar">
-        <div className="admin-filter-group">
-          {(["today", "7days", "all"] as const).map((key) => (
-            <button
-              key={key}
-              type="button"
-              className={`admin-pill ${range === key ? "aktif" : ""}`}
-              onClick={() => setRange(key)}
-            >
-              {RANGE_LABELS[key]}
-            </button>
-          ))}
+        <div className="d-flex gap-2 flex-wrap align-items-center">
+          <div className="admin-filter-group">
+            {(["today", "7days", "all"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={`admin-pill ${range === key ? "aktif" : ""}`}
+                onClick={() => setRange(key)}
+              >
+                {RANGE_LABELS[key]}
+              </button>
+            ))}
+          </div>
+
+          <div className="admin-filter-group">
+            {(["all", "pekalongan", "batang"] as const).map((branch) => (
+              <button
+                key={branch}
+                type="button"
+                className={`admin-pill ${outletFilter === branch ? "aktif" : ""}`}
+                onClick={() => setOutletFilter(branch)}
+              >
+                {branch === "all"
+                  ? "Semua Cabang"
+                  : branch === "pekalongan"
+                    ? "Pekalongan"
+                    : "Batang"}
+              </button>
+            ))}
+          </div>
+
+          <div className="admin-filter-group">
+            {(
+              ["all", "tunai", "qris", "transfer", "belum_bayar"] as const
+            ).map((pay) => (
+              <button
+                key={pay}
+                type="button"
+                className={`admin-pill ${paymentFilter === pay ? "aktif" : ""}`}
+                onClick={() => setPaymentFilter(pay)}
+              >
+                {PAYMENT_LABELS[pay]}
+              </button>
+            ))}
+          </div>
         </div>
 
         <button
@@ -166,12 +233,29 @@ export function ReportsTab() {
       </div>
 
       <div className="row g-4">
-        <div className="col-lg-5">
-          <div className="admin-panel-card h-100">
+        <div className="col-lg-5 d-grid gap-4 align-content-start">
+          <div className="admin-panel-card">
+            <h3 className="admin-section-title mb-3">Ringkasan Pembayaran</h3>
+            <div className="d-grid gap-2 small">
+              {(["tunai", "qris", "transfer", "belum_bayar"] as const).map(
+                (method) => (
+                  <div
+                    className="d-flex justify-content-between"
+                    key={method}
+                  >
+                    <span className="text-muted">{PAYMENT_LABELS[method]}</span>
+                    <strong>{formatIDR(stats.paymentBreakdown[method])}</strong>
+                  </div>
+                )
+              )}
+            </div>
+          </div>
+
+          <div className="admin-panel-card">
             <h3 className="admin-section-title mb-3">Menu Terlaris</h3>
             {stats.topProducts.length === 0 ? (
               <p className="text-muted mb-0">
-                Belum ada data penjualan pada periode ini.
+                Belum ada data penjualan pada filter ini.
               </p>
             ) : (
               <div className="d-grid gap-3">
@@ -206,7 +290,7 @@ export function ReportsTab() {
             <h3 className="admin-section-title mb-3">Riwayat Transaksi</h3>
             {filteredOrders.length === 0 ? (
               <p className="text-muted mb-0">
-                Belum ada transaksi tercatat pada periode ini.
+                Belum ada transaksi tercatat pada filter ini.
               </p>
             ) : (
               <div className="table-responsive">
@@ -214,8 +298,9 @@ export function ReportsTab() {
                   <thead>
                     <tr>
                       <th>Kode</th>
+                      <th>Cabang</th>
                       <th>Pelanggan</th>
-                      <th>Sumber</th>
+                      <th>Bayar</th>
                       <th>Total</th>
                       <th>Status</th>
                     </tr>
@@ -224,9 +309,12 @@ export function ReportsTab() {
                     {filteredOrders.slice(0, 15).map((o) => (
                       <tr key={o.id}>
                         <td className="fw-bold">{o.orderCode}</td>
+                        <td className="small text-capitalize">{o.outlet}</td>
                         <td>{o.customerName}</td>
-                        <td className="text-uppercase small">{o.source}</td>
-                        <td>{formatIDR(o.totalAmount)}</td>
+                        <td className="text-uppercase small">
+                          {o.paymentMethod.replace("_", " ")}
+                        </td>
+                        <td className="text-nowrap">{formatIDR(o.totalAmount)}</td>
                         <td>
                           <span className={`admin-status-badge ${o.status}`}>
                             {o.status}

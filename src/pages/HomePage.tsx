@@ -302,7 +302,7 @@ export function HomePage() {
 
                   <div className="baris-info-kontak">
                     <div className="ikon-info-kontak">
-                      <i className="bi bi-shop" />
+                      <i className="bi bi-geo-alt" />
                     </div>
                     <div>
                       <div className="label-info-kontak">Outlet Batang</div>

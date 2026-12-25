@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
-import type { Order, OrderStatus } from "../../types/store";
+import type { Order, OrderStatus, Outlet } from "../../types/store";
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Pending",
@@ -17,32 +17,59 @@ interface OrdersTabProps {
 export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
   const { orders, updateOrderStatus, refreshOrders } = useStore();
   const [filter, setFilter] = useState<"all" | OrderStatus>("all");
+  const [outletFilter, setOutletFilter] = useState<"all" | Outlet>("all");
+
+  const outletOrders =
+    outletFilter === "all"
+      ? orders
+      : orders.filter((o) => o.outlet === outletFilter);
 
   const filtered =
-    filter === "all" ? orders : orders.filter((o) => o.status === filter);
+    filter === "all"
+      ? outletOrders
+      : outletOrders.filter((o) => o.status === filter);
 
   const countByStatus = (st: OrderStatus) =>
-    orders.filter((o) => o.status === st).length;
+    outletOrders.filter((o) => o.status === st).length;
 
   return (
     <div>
       <div className="admin-toolbar">
-        <div className="admin-filter-group">
-          {(["all", "pending", "preparing", "completed", "cancelled"] as const).map(
-            (key) => (
+        <div className="d-flex gap-2 flex-wrap align-items-center">
+          <div className="admin-filter-group">
+            {(["all", "pekalongan", "batang"] as const).map((branch) => (
               <button
-                key={key}
+                key={branch}
                 type="button"
-                className={`admin-pill ${filter === key ? "aktif" : ""}`}
-                onClick={() => setFilter(key)}
+                className={`admin-pill ${outletFilter === branch ? "aktif" : ""}`}
+                onClick={() => setOutletFilter(branch)}
               >
-                {key === "all" ? "Semua" : STATUS_LABELS[key]}{" "}
-                <span className="admin-pill-count">
-                  {key === "all" ? orders.length : countByStatus(key)}
-                </span>
+                {branch === "all"
+                  ? "Semua Cabang"
+                  : branch === "pekalongan"
+                    ? "Pekalongan"
+                    : "Batang"}
               </button>
-            )
-          )}
+            ))}
+          </div>
+
+          <div className="admin-filter-group">
+            {(["all", "pending", "preparing", "completed", "cancelled"] as const).map(
+              (key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`admin-pill ${filter === key ? "aktif" : ""}`}
+                  onClick={() => setFilter(key)}
+                >
+                  {key === "all" ? "Semua" : STATUS_LABELS[key]}{" "}
+                  <span className="admin-pill-count">
+                    {key === "all" ? outletOrders.length : countByStatus(key)}
+                  </span>
+                </button>
+              )
+            )}
+          </div>
         </div>
 
         <button
@@ -58,7 +85,8 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
         <div className="admin-empty">
           <i className="bi bi-inbox" />
           <p className="mb-0">
-            Belum ada pesanan {filter !== "all" ? `berstatus ${STATUS_LABELS[filter]}` : ""}.
+            Belum ada pesanan{" "}
+            {filter !== "all" ? `berstatus ${STATUS_LABELS[filter]}` : ""}.
           </p>
         </div>
       ) : (
@@ -73,10 +101,17 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
                       <span className={`admin-source-tag ${order.source}`}>
                         {order.source === "online" ? "Online" : "POS"}
                       </span>
+                      <span className="admin-source-tag">
+                        {order.outlet === "batang" ? "Batang" : "Pekalongan"}
+                      </span>
                     </div>
                     <div className="admin-order-meta">
                       {order.customerName} •{" "}
                       {order.orderType === "dine_in" ? "Dine-in" : "Takeaway"} •{" "}
+                      <span className="text-uppercase">
+                        {order.paymentMethod.replace("_", " ")}
+                      </span>{" "}
+                      •{" "}
                       {new Date(order.createdAt).toLocaleTimeString("id-ID", {
                         hour: "2-digit",
                         minute: "2-digit",

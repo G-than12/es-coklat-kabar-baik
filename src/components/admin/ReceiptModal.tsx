@@ -43,6 +43,10 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
             </span>
           </div>
           <div className="receipt-row">
+            <span>Cabang</span>
+            <span>{order.outlet === "batang" ? "Batang" : "Pekalongan"}</span>
+          </div>
+          <div className="receipt-row">
             <span>Tipe</span>
             <span>{order.orderType === "dine_in" ? "Dine-in" : "Takeaway"}</span>
           </div>

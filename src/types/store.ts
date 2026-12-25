@@ -62,6 +62,7 @@ export interface ContactMessage {
 
 export type OrderSource = "online" | "pos";
 export type OrderType = "dine_in" | "takeaway";
+export type Outlet = "pekalongan" | "batang";
 export type PaymentMethod = "tunai" | "qris" | "transfer" | "belum_bayar";
 export type OrderStatus = "pending" | "preparing" | "completed" | "cancelled";
 
@@ -77,6 +78,7 @@ export interface Order {
   id: string;
   orderCode: string;
   source: OrderSource;
+  outlet: Outlet;
   orderType: OrderType;
   customerName: string;
   notes: string;
@@ -91,6 +93,7 @@ export interface Order {
 
 export interface CreateOrderInput {
   source: OrderSource;
+  outlet: Outlet;
   orderType: OrderType;
   customerName: string;
   notes: string;
