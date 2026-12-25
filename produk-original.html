@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Original Chocolate - Es Coklat Kabar Baik</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg" />
     <meta
       name="description"
       content="Detail produk Original Chocolate - Es Coklat Kabar Baik. Lihat deskripsi, informasi tambahan, dan ulasan."
@@ -39,15 +40,22 @@
     <link rel="stylesheet" href="assets/css/30-tabs.css" />
     <link rel="stylesheet" href="assets/css/40-related-products.css" />
     <link rel="stylesheet" href="assets/css/50-reviews.css" />
+    <link rel="stylesheet" href="assets/css/25-cart.css" />
     <link rel="stylesheet" href="assets/css/90-responsive.css" />
   </head>
 
   <body>
     <main class="bagian-halaman-produk">
       <div class="container">
-        <a href="index.html#menu" class="tombol-utama mb-4">
-          <i class="bi bi-arrow-left"></i> Kembali
-        </a>
+        <div class="baris-atas-produk">
+          <a href="index.html#menu" class="tombol-utama">
+            <i class="bi bi-arrow-left"></i> Kembali
+          </a>
+          <button type="button" class="tombol-keranjang-produk" data-open-cart>
+            <i class="bi bi-bag"></i> Order
+            <span class="badge-keranjang" aria-hidden="true">0</span>
+          </button>
+        </div>
 
         <div class="kartu-detail-produk">
           <div class="row g-4 align-items-start">
@@ -107,12 +115,19 @@
               </div>
 
               <div class="mt-4 d-flex gap-2 flex-wrap">
+                <button
+                  type="button"
+                  class="tombol-utama tombol-solid"
+                  data-add-cart="original"
+                >
+                  <i class="bi bi-bag-plus"></i> Add to Order
+                </button>
                 <a class="tombol-utama" href="index.html#kontak">
                   <i class="bi bi-chat-dots"></i> Tanya Produk
                 </a>
                 <a
                   class="tombol-utama"
-                  href="https://wa.me/62895361066847"
+                  href="https://wa.me/62895361066847?text=Halo%20Es%20Coklat%20Kabar%20Baik%2C%20saya%20mau%20pesan%20Original%20Chocolate"
                   target="_blank"
                   rel="noopener"
                 >
@@ -506,6 +521,7 @@
     <script src="assets/js/data/produk-signature.js" defer></script>
     <script src="assets/js/features/thumbnail-switcher.js" defer></script>
     <script src="assets/js/features/quick-view.js" defer></script>
+    <script src="assets/js/features/cart.js" defer></script>
     <script src="assets/js/features/review-form.js" defer></script>
   </body>
 </html>

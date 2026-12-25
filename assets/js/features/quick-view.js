@@ -5,6 +5,7 @@
     const gambar = document.getElementById(config.gambarId);
     const isi = document.getElementById(config.isiId);
     const tautan = document.getElementById(config.tautanId);
+    const addBtn = config.addBtnId ? document.getElementById(config.addBtnId) : null;
     if (!judul || !gambar || !isi || !tautan) return;
 
     document.addEventListener("click", (event) => {
@@ -20,6 +21,7 @@
       gambar.alt = data.namaProduk;
       isi.innerHTML = data.ringkasanHtml;
       tautan.href = data.urlHalamanProduk;
+      if (addBtn) addBtn.setAttribute("data-add-cart", kode);
     });
   }
 
@@ -32,6 +34,7 @@
       gambarId: "gambarQuickView",
       isiId: "isiQuickView",
       tautanId: "linkProduk",
+      addBtnId: "btnAddCartQuickView",
     });
 
     // Product detail page (related products) modal

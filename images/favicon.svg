@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Es Coklat Kabar Baik">
+  <rect width="64" height="64" rx="16" fill="#3e2b26" />
+  <path d="M18 22h28l-3.2 26.2a4 4 0 0 1-4 3.5H25.2a4 4 0 0 1-4-3.5L18 22z" fill="#fdfcf8" />
+  <path d="M21 31h22l-2 16a2 2 0 0 1-2 1.7H25a2 2 0 0 1-2-1.7L21 31z" fill="#a57865" />
+  <rect x="16" y="18" width="32" height="5" rx="2.5" fill="#fdfcf8" />
+  <path d="M36 10l-3.5 14" stroke="#a91f23" stroke-width="3.5" stroke-linecap="round" />
+</svg>
