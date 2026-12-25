@@ -115,6 +115,8 @@ interface StoreContextValue {
   messages: ContactMessage[];
   session: AdminSession | null;
   loading: boolean;
+  passwordRecovery: boolean;
+  clearPasswordRecovery: () => void;
   incomingOrderCode: string | null;
   clearIncomingOrderAlert: () => void;
   getProduct: (id: string) => Product | undefined;
@@ -125,6 +127,9 @@ interface StoreContextValue {
   logoutAdmin: () => Promise<void>;
   resetAdminPassword: (
     email: string
+  ) => Promise<{ ok: boolean; message: string }>;
+  updateAdminPassword: (
+    newPassword: string
   ) => Promise<{ ok: boolean; message: string }>;
   createOrder: (
     input: CreateOrderInput
@@ -197,6 +202,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     mode === "local" ? readStorage(KEYS.session, null) : null
   );
   const [loading, setLoading] = useState(mode === "supabase");
+  const [passwordRecovery, setPasswordRecovery] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.location.hash.includes("type=recovery")
+  );
   const [incomingOrderCode, setIncomingOrderCode] = useState<string | null>(null);
 
   const getProduct = useCallback(
@@ -340,13 +350,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     init();
 
-    const { data: authSub } = client.auth.onAuthStateChange((_event, next) => {
+    const { data: authSub } = client.auth.onAuthStateChange((event, next) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecovery(true);
+      }
       if (next?.user?.email) {
         setSession({ email: next.user.email, mode: "supabase" });
         fetchSupabaseOrders();
         fetchSupabaseMessages();
       } else {
         setSession(null);
+        setPasswordRecovery(false);
         setOrders([]);
         setMessages([]);
       }
@@ -433,7 +447,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const resetAdminPassword = useCallback(
     async (email: string) => {
       if (mode === "supabase" && supabase) {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+        const redirectTo = `${window.location.origin}/admin`;
+        const { error } = await supabase.auth.resetPasswordForEmail(
+          email.trim(),
+          { redirectTo }
+        );
         if (error) return { ok: false, message: error.message };
         return {
           ok: true,
@@ -447,6 +465,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       };
     },
     [mode]
+  );
+
+  const clearPasswordRecovery = useCallback(() => {
+    setPasswordRecovery(false);
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash.includes("type=recovery")
+    ) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
+
+  const updateAdminPassword = useCallback(
+    async (newPassword: string) => {
+      if (newPassword.length < 6) {
+        return { ok: false, message: "Password baru minimal 6 karakter." };
+      }
+      if (mode === "supabase" && supabase) {
+        const { error } = await supabase.auth.updateUser({
+          password: newPassword,
+        });
+        if (error) return { ok: false, message: error.message };
+        clearPasswordRecovery();
+        return { ok: true, message: "Password berhasil diperbarui." };
+      }
+      clearPasswordRecovery();
+      return { ok: true, message: "Mode lokal: gunakan password demo admin123." };
+    },
+    [clearPasswordRecovery, mode]
   );
 
   const createOrder = useCallback(
@@ -949,12 +996,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       messages,
       session,
       loading,
+      passwordRecovery,
+      clearPasswordRecovery,
       incomingOrderCode,
       clearIncomingOrderAlert,
       getProduct,
       loginAdmin,
       logoutAdmin,
       resetAdminPassword,
+      updateAdminPassword,
       createOrder,
       updateOrderStatus,
       toggleProductAvailability,
@@ -977,12 +1027,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       messages,
       session,
       loading,
+      passwordRecovery,
+      clearPasswordRecovery,
       incomingOrderCode,
       clearIncomingOrderAlert,
       getProduct,
       loginAdmin,
       logoutAdmin,
       resetAdminPassword,
+      updateAdminPassword,
       createOrder,
       updateOrderStatus,
       toggleProductAvailability,

@@ -7,6 +7,7 @@ import { OrdersTab } from "../components/admin/OrdersTab";
 import { PosTab } from "../components/admin/PosTab";
 import { ReceiptModal } from "../components/admin/ReceiptModal";
 import { ReportsTab } from "../components/admin/ReportsTab";
+import { ResetPasswordCard } from "../components/admin/ResetPasswordCard";
 import { useStore } from "../context/StoreContext";
 import { STORE_INFO } from "../data/products";
 import { playOrderChime } from "../lib/sound";
@@ -23,6 +24,7 @@ export function AdminPage() {
     clearIncomingOrderAlert,
     logoutAdmin,
     resetAdminPassword,
+    passwordRecovery,
     loading,
   } = useStore();
   const [activeTab, setActiveTab] = useState<AdminTab>("orders");
@@ -31,6 +33,7 @@ export function AdminPage() {
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [toastCode, setToastCode] = useState<string | null>(null);
+  const [statusToast, setStatusToast] = useState<string | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
 
   // Notifikasi toast + bunyi chime saat order online baru masuk
@@ -79,6 +82,17 @@ export function AdminPage() {
 
   if (!session) {
     return <AdminLogin />;
+  }
+
+  if (passwordRecovery) {
+    return (
+      <ResetPasswordCard
+        onSuccess={(msg) => {
+          setStatusToast(msg);
+          window.setTimeout(() => setStatusToast(null), 4500);
+        }}
+      />
+    );
   }
 
   const pendingCount = orders.filter((o) => o.status === "pending").length;
@@ -238,20 +252,30 @@ export function AdminPage() {
         onClose={() => setReceiptOrder(null)}
       />
 
-      {/* Toast notifikasi order online baru */}
+      {/* Toast notifikasi order online baru / status */}
       <div
-        className={`admin-order-toast ${toastCode ? "tampil" : ""}`}
+        className={`admin-order-toast ${toastCode || statusToast ? "tampil" : ""}`}
         role="status"
         aria-live="polite"
         onClick={() => {
-          setActiveTab("orders");
-          setToastCode(null);
-          clearIncomingOrderAlert();
+          if (toastCode) {
+            setActiveTab("orders");
+            setToastCode(null);
+            clearIncomingOrderAlert();
+          } else {
+            setStatusToast(null);
+          }
         }}
       >
-        <i className="bi bi-bell-fill" />
+        <i className={toastCode ? "bi bi-bell-fill" : "bi bi-check-circle-fill"} />
         <span>
-          Order online baru masuk: <strong>{toastCode}</strong>
+          {toastCode ? (
+            <>
+              Order online baru masuk: <strong>{toastCode}</strong>
+            </>
+          ) : (
+            statusToast
+          )}
         </span>
       </div>
     </div>
