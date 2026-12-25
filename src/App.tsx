@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { BackToTop } from "./components/BackToTop";
 import { CartDrawer } from "./components/CartDrawer";
@@ -8,9 +8,12 @@ import { Toast } from "./components/Toast";
 import { Topbar } from "./components/Topbar";
 import { CartProvider } from "./context/CartContext";
 import { StoreProvider } from "./context/StoreContext";
-import { AdminPage } from "./pages/AdminPage";
 import { HomePage } from "./pages/HomePage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
+
+const AdminPage = lazy(() =>
+  import("./pages/AdminPage").then((m) => ({ default: m.AdminPage }))
+);
 
 function AppShell() {
   const { pathname, hash } = useLocation();
@@ -33,10 +36,18 @@ function AppShell() {
 
   if (isAdmin) {
     return (
-      <Routes>
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/admin/*" element={<AdminPage />} />
-      </Routes>
+      <Suspense
+        fallback={
+          <div className="admin-login-wrap">
+            <div className="text-muted">Loading...</div>
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/*" element={<AdminPage />} />
+        </Routes>
+      </Suspense>
     );
   }
 
