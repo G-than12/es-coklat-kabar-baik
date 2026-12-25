@@ -1066,7 +1066,12 @@
   overflow-y: auto;
   flex: 1;
   min-height: 0;
-  padding-right: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.receipt-printable::-webkit-scrollbar {
+  display: none;
 }
 
 .receipt-header {
