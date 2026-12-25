@@ -236,11 +236,93 @@
   border-color: var(--warna-judul);
 }
 
-footer {
+footer.footer-editorial {
   border-top: 1px solid var(--warna-garis);
-  padding: 56px 0;
+  padding: 56px 0 32px;
   text-align: center;
   background: var(--warna-latar);
+}
+
+.footer-brand {
+  display: inline-block;
+  font-family: "Playfair Display", serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+  text-decoration: none;
+  margin-bottom: 18px;
+  transition: color 0.2s ease;
+}
+
+.footer-brand:hover {
+  color: var(--warna-merah-brand);
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+  margin-bottom: 22px;
+}
+
+.footer-link {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #666;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--warna-merah-brand);
+}
+
+.footer-social {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.footer-social a {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--warna-garis);
+  color: var(--warna-judul);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-halus);
+}
+
+.footer-social a:hover {
+  border-color: var(--warna-merah-brand);
+  color: var(--warna-merah-brand);
+  transform: translateY(-2px);
+}
+
+.footer-bottom {
+  padding-top: 22px;
+  border-top: 1px solid var(--warna-garis);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: #888;
+}
+
+@media (max-width: 576px) {
+  .footer-bottom {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 @media (max-width: 992px) {
