@@ -41,13 +41,7 @@ export function AdminLogin() {
     <div className="admin-login-wrap">
       <div className="admin-login-card">
         <div className="admin-login-brand">{STORE_INFO.brandName}</div>
-        <h1 className="admin-login-title">Admin &amp; POS</h1>
-        <p className="admin-login-sub">
-          {mode === "supabase"
-            ? "Masuk menggunakan akun admin Supabase."
-            : "Mode Lokal (Demo) — data tersimpan di browser & sinkron antar tab."}
-        </p>
-
+        <h1 className="admin-login-title mb-4">Admin &amp; POS</h1>
         {mode === "local" && (
           <div className="admin-demo-hint">
             Demo login: <strong>admin@escoklat.id</strong> /{" "}
