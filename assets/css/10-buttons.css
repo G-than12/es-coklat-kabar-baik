@@ -1,0 +1,24 @@
+.tombol-utama {
+  border: 1px solid var(--warna-judul);
+  color: var(--warna-judul);
+  padding: 11px 28px;
+  background: transparent;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition:
+    background 0.28s var(--ease-halus),
+    color 0.28s var(--ease-halus),
+    transform 0.25s var(--ease-halus);
+}
+
+.tombol-utama:hover {
+  background: var(--warna-judul);
+  color: #fff;
+  transform: translateY(-2px);
+}

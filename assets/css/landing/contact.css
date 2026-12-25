@@ -1,0 +1,197 @@
+/* CONTACT */
+.kartu-form-kontak {
+  background: #fff;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayangan-lembut);
+  overflow: hidden;
+}
+
+.kolom-kiri-kontak,
+.kolom-kanan-kontak {
+  padding: 40px 38px 36px;
+}
+
+.kolom-kiri-kontak {
+  border-right: 1px solid var(--warna-garis);
+}
+
+.judul-kontak {
+  color: var(--warna-merah-brand);
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 1.9rem;
+  margin-bottom: 12px;
+}
+
+.deskripsi-kontak {
+  color: #666;
+  font-size: 0.96rem;
+}
+
+.kartu-form-kontak .daftar-info-kontak {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 28px;
+  margin-top: 38px;
+}
+
+.kartu-form-kontak .baris-info-kontak {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.kartu-form-kontak .ikon-info-kontak {
+  margin-bottom: 10px;
+}
+
+.kartu-form-kontak .ikon-info-kontak i {
+  font-size: 26px;
+  line-height: 1;
+  color: var(--warna-aksen);
+  transition: color 0.2s ease;
+}
+
+.kartu-form-kontak .baris-info-kontak:hover .ikon-info-kontak i {
+  color: var(--warna-merah-brand);
+}
+
+.kartu-form-kontak .label-info-kontak {
+  margin: 0 0 6px;
+  color: var(--warna-merah-brand);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+}
+
+.kartu-form-kontak .nilai-info-kontak {
+  color: #333;
+  line-height: 1.65;
+  font-size: 0.9rem;
+  word-break: break-word;
+}
+
+.kartu-form-kontak .tautan-kontak {
+  color: #333;
+  text-decoration: none;
+}
+
+.kartu-form-kontak .tautan-kontak:hover {
+  color: var(--warna-merah-brand);
+  text-decoration: underline;
+}
+
+/* FORM */
+.label-form {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 7px;
+  color: #444;
+}
+
+.input-form {
+  width: 100%;
+  border: 1px solid #ddd;
+  padding: 12px 14px;
+  background: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-form:focus {
+  border-color: var(--warna-merah-brand);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(169, 31, 35, 0.1);
+}
+
+.teks-error {
+  color: #8a5a00;
+  margin-top: 6px;
+  display: block;
+  font-size: 0.85rem;
+}
+
+.pesan-form {
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.pesan-sukses {
+  border: 1.5px solid #2d6a4f;
+  color: #2d6a4f;
+}
+
+.pesan-gagal {
+  border: 1.5px solid #f1a208;
+  background: rgba(241, 162, 8, 0.08);
+  color: #8a5a00;
+}
+
+.baris-tombol-form {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.tombol-reset {
+  background: transparent;
+  border: 1px solid #bbb;
+  padding: 10px 22px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tombol-reset:hover {
+  border-color: var(--warna-judul);
+  color: var(--warna-judul);
+}
+
+.tombol-kirim {
+  background: var(--warna-merah-brand);
+  color: #fff;
+  border: none;
+  padding: 11px 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.tombol-kirim:hover {
+  background: #8f171b;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 992px) {
+  .kolom-kiri-kontak,
+  .kolom-kanan-kontak {
+    padding: 32px 24px;
+  }
+
+  .kolom-kiri-kontak {
+    border-right: 0;
+    border-bottom: 1px solid var(--warna-garis);
+  }
+}
+
+@media (max-width: 600px) {
+  .kartu-form-kontak .daftar-info-kontak {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}

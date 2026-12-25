@@ -1,0 +1,295 @@
+/* Layout khusus halaman landing (index.html) */
+body.halaman-landing {
+  padding-top: var(--tinggi-total-header);
+}
+
+.progress-scroll {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: 1040;
+  pointer-events: none;
+}
+
+.bagian {
+  padding: 96px 0;
+}
+
+.bagian-latar {
+  background: var(--warna-latar-sekunder);
+}
+
+.judul-bagian {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.judul-bagian h2 {
+  font-size: 2.35rem;
+  margin-bottom: 12px;
+}
+
+.garis-judul {
+  width: 64px;
+  height: 2px;
+  background: var(--warna-judul);
+  margin: 0 auto;
+  opacity: 0.85;
+}
+
+.teks-filosofi {
+  font-size: 1.08rem;
+  color: #555;
+}
+
+/* Topbar */
+.bilah-atas {
+  height: var(--tinggi-topbar);
+  background: var(--warna-merah-brand);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1031;
+}
+
+.teks-promo {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ikon-sosial a {
+  color: #fff;
+  opacity: 0.88;
+  margin-left: 14px;
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ikon-sosial a:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+/* Header */
+.bungkus-header {
+  position: fixed;
+  top: var(--tinggi-topbar);
+  left: 0;
+  right: 0;
+  z-index: 1030;
+  background: rgba(253, 252, 248, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--warna-garis);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.navigasi {
+  padding: 18px 0;
+  transition: padding 0.25s var(--ease-halus);
+}
+
+.judul-brand {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  text-decoration: none;
+  color: var(--warna-judul);
+  transition: font-size 0.25s var(--ease-halus);
+}
+
+.tautan-nav {
+  color: var(--warna-judul) !important;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-left: 20px;
+  padding: 6px 0 !important;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.tautan-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 1.5px;
+  background: var(--warna-judul);
+  transition: width 0.25s var(--ease-halus);
+}
+
+.tautan-nav:hover::after,
+.tautan-nav.active::after {
+  width: 100%;
+}
+
+.header-menyusut {
+  background: rgba(253, 252, 248, 0.97);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+
+.header-menyusut .navigasi {
+  padding: 10px 0;
+}
+
+.header-menyusut .judul-brand {
+  font-size: 1.2rem;
+}
+
+/* Hero */
+.hero-utama {
+  min-height: calc(100vh - var(--tinggi-total-header));
+  display: flex;
+  align-items: center;
+  padding: 40px 0;
+}
+
+.hero-utama h1 {
+  font-size: 3.45rem;
+  line-height: 1.15;
+  margin-bottom: 18px;
+  animation: fadeInHero 0.7s var(--ease-halus) both;
+}
+
+.hero-utama p {
+  color: #666;
+  max-width: 500px;
+  margin-bottom: 28px;
+  animation: fadeInHero 0.7s 0.1s var(--ease-halus) both;
+}
+
+.hero-utama .tombol-utama {
+  animation: fadeInHero 0.7s 0.2s var(--ease-halus) both;
+}
+
+.gambar-hero {
+  width: 100%;
+  height: 520px;
+  object-fit: cover;
+  border-radius: 0 56px 0 56px;
+  box-shadow: var(--bayangan-lembut);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  animation: fadeInHero 0.85s 0.12s var(--ease-halus) both;
+  transition: transform 0.6s var(--ease-halus);
+}
+
+.gambar-hero:hover {
+  transform: scale(1.015);
+}
+
+@keyframes fadeInHero {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Back to Top */
+.tombol-ke-atas {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--warna-garis);
+  background: rgba(253, 252, 248, 0.94);
+  color: var(--warna-judul);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+  z-index: 1020;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease,
+    transform 0.25s var(--ease-halus),
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.tombol-ke-atas.tampil {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.tombol-ke-atas:hover {
+  background: var(--warna-judul);
+  color: #fff;
+  border-color: var(--warna-judul);
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--warna-garis);
+  padding: 56px 0;
+  text-align: center;
+  background: var(--warna-latar);
+}
+
+@media (max-width: 992px) {
+  .hero-utama {
+    text-align: center;
+    min-height: auto;
+    padding: 48px 0;
+  }
+
+  .hero-utama p {
+    margin: 0 auto 26px;
+  }
+
+  .gambar-hero {
+    height: 340px;
+    margin-top: 28px;
+    border-radius: 0 40px 0 40px;
+  }
+
+  .tautan-nav {
+    margin-left: 0;
+    padding: 10px 0 !important;
+  }
+
+  .tautan-nav::after {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --tinggi-header: 80px;
+  }
+
+  .bagian {
+    padding: 72px 0;
+  }
+
+  .ikon-sosial {
+    display: none !important;
+  }
+
+  .hero-utama h1 {
+    font-size: 2.55rem;
+  }
+}
