@@ -129,6 +129,23 @@ create policy "Admins manage reviews"
   with check (true);
 
 -- =====================================================================
+-- Explicit Privileges (wajib untuk project Supabase terbaru)
+-- =====================================================================
+grant usage on schema public to anon, authenticated;
+
+grant select on public.products to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+
+grant insert on public.orders to anon;
+grant select, insert, update, delete on public.orders to authenticated;
+
+grant insert on public.order_items to anon;
+grant select, insert, update, delete on public.order_items to authenticated;
+
+grant select, insert on public.store_reviews to anon, authenticated;
+grant update, delete on public.store_reviews to authenticated;
+
+-- =====================================================================
 -- Aktifkan Realtime pada tabel orders
 -- =====================================================================
 alter publication supabase_realtime add table public.orders;
