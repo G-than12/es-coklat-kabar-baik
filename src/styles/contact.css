@@ -31,8 +31,12 @@
 .kartu-form-kontak .daftar-info-kontak {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px 28px;
-  margin-top: 38px;
+  gap: 26px 24px;
+  margin-top: 32px;
+}
+
+.kartu-form-kontak .info-span-2 {
+  grid-column: span 2;
 }
 
 .kartu-form-kontak .baris-info-kontak {
@@ -40,14 +44,20 @@
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
+  min-width: 0;
+}
+
+.kartu-form-kontak .baris-info-kontak > div:last-child {
+  min-width: 0;
+  width: 100%;
 }
 
 .kartu-form-kontak .ikon-info-kontak {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .kartu-form-kontak .ikon-info-kontak i {
-  font-size: 26px;
+  font-size: 24px;
   line-height: 1;
   color: var(--warna-aksen);
   transition: color 0.2s ease;
@@ -58,19 +68,31 @@
 }
 
 .kartu-form-kontak .label-info-kontak {
-  margin: 0 0 6px;
+  margin: 0 0 5px;
   color: var(--warna-merah-brand);
   font-weight: 700;
   letter-spacing: 0.1em;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 
 .kartu-form-kontak .nilai-info-kontak {
   color: #333;
-  line-height: 1.65;
-  font-size: 0.9rem;
-  word-break: break-word;
+  line-height: 1.6;
+  font-size: 0.92rem;
+}
+
+.kartu-form-kontak .tautan-email {
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+}
+
+@media (max-width: 480px) {
+  .kartu-form-kontak .tautan-email {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .kartu-form-kontak .tautan-kontak {
@@ -193,5 +215,9 @@
   .kartu-form-kontak .daftar-info-kontak {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+
+  .kartu-form-kontak .info-span-2 {
+    grid-column: span 1;
   }
 }

@@ -22,6 +22,8 @@ export function ProductDetailPage() {
   const { addItem, totalItems, openDrawer } = useCart();
 
   const [mainImage, setMainImage] = useState("");
+  const [zoomOrigin, setZoomOrigin] = useState("50% 50%");
+  const [isZooming, setIsZooming] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("description");
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
@@ -148,11 +150,27 @@ export function ProductDetailPage() {
         <div className="kartu-detail-produk">
           <div className="row g-4 align-items-start">
             <div className="col-lg-5">
-              <img
-                className="gambar-produk-utama"
-                src={mainImage || product.image}
-                alt={product.name}
-              />
+              <div
+                className="bingkai-gambar-utama"
+                onMouseEnter={() => setIsZooming(true)}
+                onMouseLeave={() => {
+                  setIsZooming(false);
+                  setZoomOrigin("50% 50%");
+                }}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = ((e.clientX - rect.left) / rect.width) * 100;
+                  const y = ((e.clientY - rect.top) / rect.height) * 100;
+                  setZoomOrigin(`${x}% ${y}%`);
+                }}
+              >
+                <img
+                  className={`gambar-produk-utama ${isZooming ? "zoom" : ""}`}
+                  style={{ transformOrigin: zoomOrigin }}
+                  src={mainImage || product.image}
+                  alt={product.name}
+                />
+              </div>
 
               <div className="baris-thumbnail-produk">
                 {product.gallery.map((url, idx) => (

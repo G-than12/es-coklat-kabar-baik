@@ -2,18 +2,18 @@ import type { GalleryItem, Product, Testimonial } from "../types/store";
 
 export const STORE_INFO = {
   brandName: "Es Coklat Kabar Baik",
-  location: "Pekalongan Town Square",
-  promoText: "Premium Chocolate Drink • Pekalongan Town Square",
+  location: "Alun-Alun Pekalongan • Jl. Kyai Sambong, Batang",
+  promoText: "Premium Chocolate Drink • Alun-Alun Pekalongan & Batang",
   whatsappNumber: "62895361066847",
   phoneDisplay: "+62 895-3610-66847",
   email: "escoklatkabarbaik@gmail.com",
   instagramUrl: "https://instagram.com/escoklatkabarbaik",
   tiktokUrl: "https://tiktok.com/",
   facebookUrl: "https://facebook.com/",
-  headOffice:
-    "Jl. Dadali No.16, Garuda, Kec. Andir, Kota Bandung, Jawa Barat 40184",
-  factory:
-    "Haurngombong, Jl. Raya Simpang-Parakanmuncang No.6, Kabupaten Sumedang, Jawa Barat 45365",
+  outletPekalongan: "Alun-Alun Pekalongan, Jawa Tengah",
+  outletBatang: "Jl. Kyai Sambong, Batang, Jawa Tengah",
+  homeProduction:
+    "Dragon Jaya Travel — Jl. Alun-alun Utara No. 7, Keputran, Pekalongan Timur, Jawa Tengah 51127",
 } as const;
 
 export const PRODUCTS: Product[] = [
@@ -108,7 +108,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     src: "/images/Gemini_Generated_Image_9m8thz9m8thz9m8t.png",
     alt: "Moment 3",
     title: "Good News Cup",
-    subtitle: "Pekalongan Town Square",
+    subtitle: "Alun-Alun Pekalongan",
   },
 ];
 

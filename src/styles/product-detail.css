@@ -10,18 +10,37 @@
   padding: 28px;
 }
 
-.gambar-produk-utama {
-  width: 100%;
+.bingkai-gambar-utama {
+  overflow: hidden;
   border-radius: 14px;
   border: 1px solid #eee;
+  background: var(--warna-latar-sekunder);
+  cursor: zoom-in;
+  box-shadow: var(--bayangan-lembut);
+  transition: box-shadow 0.3s var(--ease-halus);
+}
+
+.bingkai-gambar-utama:hover {
+  box-shadow: 0 18px 36px rgba(62, 43, 38, 0.12);
+}
+
+.gambar-produk-utama {
+  width: 100%;
   object-fit: cover;
   height: 420px;
+  display: block;
+  transition: transform 0.35s var(--ease-halus);
+  will-change: transform;
+}
+
+.gambar-produk-utama.zoom {
+  transform: scale(1.22);
 }
 
 .baris-thumbnail-produk {
   display: flex;
   gap: 10px;
-  margin-top: 12px;
+  margin-top: 14px;
   flex-wrap: wrap;
 }
 
@@ -29,17 +48,27 @@
   width: 74px;
   height: 74px;
   border-radius: 10px;
-  border: 1.5px solid #eee;
+  border: 2px solid transparent;
   object-fit: cover;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  opacity: 0.72;
+  box-shadow: 0 4px 12px rgba(62, 43, 38, 0.06);
+  transition:
+    transform 0.25s var(--ease-halus),
+    opacity 0.25s ease,
+    border-color 0.22s ease,
+    box-shadow 0.25s ease;
 }
 
 .thumbnail-produk:hover {
-  transform: translateY(-2px);
+  opacity: 1;
+  transform: translateY(-3px) scale(1.03);
+  border-color: rgba(165, 120, 101, 0.65);
+  box-shadow: 0 10px 20px rgba(62, 43, 38, 0.14);
 }
 
 .thumbnail-produk.aktif {
+  opacity: 1;
   border-color: var(--warna-merah-brand);
 }
 

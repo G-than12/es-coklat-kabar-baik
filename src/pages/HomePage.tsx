@@ -293,26 +293,38 @@ export function HomePage() {
                       <i className="bi bi-geo-alt" />
                     </div>
                     <div>
-                      <div className="label-info-kontak">Head Office</div>
+                      <div className="label-info-kontak">Outlet Pekalongan</div>
                       <div className="nilai-info-kontak">
-                        {STORE_INFO.headOffice}
+                        {STORE_INFO.outletPekalongan}
                       </div>
                     </div>
                   </div>
 
                   <div className="baris-info-kontak">
                     <div className="ikon-info-kontak">
-                      <i className="bi bi-building" />
+                      <i className="bi bi-shop" />
                     </div>
                     <div>
-                      <div className="label-info-kontak">Factory</div>
+                      <div className="label-info-kontak">Outlet Batang</div>
                       <div className="nilai-info-kontak">
-                        {STORE_INFO.factory}
+                        {STORE_INFO.outletBatang}
                       </div>
                     </div>
                   </div>
 
-                  <div className="baris-info-kontak">
+                  <div className="baris-info-kontak info-span-2">
+                    <div className="ikon-info-kontak">
+                      <i className="bi bi-house-heart" />
+                    </div>
+                    <div>
+                      <div className="label-info-kontak">Home Production</div>
+                      <div className="nilai-info-kontak">
+                        {STORE_INFO.homeProduction}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="baris-info-kontak info-span-2">
                     <div className="ikon-info-kontak">
                       <i className="bi bi-envelope" />
                     </div>
@@ -320,7 +332,7 @@ export function HomePage() {
                       <div className="label-info-kontak">E-mail</div>
                       <div className="nilai-info-kontak">
                         <a
-                          className="tautan-kontak"
+                          className="tautan-kontak tautan-email"
                           href={`mailto:${STORE_INFO.email}`}
                         >
                           {STORE_INFO.email}
@@ -329,12 +341,12 @@ export function HomePage() {
                     </div>
                   </div>
 
-                  <div className="baris-info-kontak">
+                  <div className="baris-info-kontak info-span-2">
                     <div className="ikon-info-kontak">
                       <i className="bi bi-telephone" />
                     </div>
                     <div>
-                      <div className="label-info-kontak">Phone</div>
+                      <div className="label-info-kontak">WhatsApp / Phone</div>
                       <div className="nilai-info-kontak">
                         <a
                           className="tautan-kontak"
