@@ -11,6 +11,7 @@ import { PRODUCTS as SEED_PRODUCTS, formatIDR } from "../data/products";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import type {
   AdminSession,
+  ContactMessage,
   CreateOrderInput,
   Order,
   OrderItem,
@@ -23,11 +24,14 @@ const KEYS = {
   products: "eckb_products_v1",
   orders: "eckb_orders_v1",
   reviews: "eckb_reviews_v1",
+  messages: "eckb_messages_v1",
   session: "eckb_admin_session_v1",
 };
 
 const DEMO_ADMIN_EMAIL = "admin@escoklat.id";
 const DEMO_ADMIN_PASS = "admin123";
+const STORAGE_BUCKET = "menu-images";
+const MAX_IMAGE_DIM = 900;
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -46,9 +50,39 @@ function writeStorage<T>(key: string, value: T): void {
   }
 }
 
+function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("File bukan gambar yang valid."));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > MAX_IMAGE_DIM || height > MAX_IMAGE_DIM) {
+          const ratio = Math.min(MAX_IMAGE_DIM / width, MAX_IMAGE_DIM / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function generateOrderCode(existingCount: number): string {
-  const num = existingCount + 1;
-  return `EC-${String(num).padStart(3, "0")}`;
+  return `EC-${String(existingCount + 1).padStart(3, "0")}`;
 }
 
 function mapDbProduct(row: Record<string, unknown>): Product {
@@ -77,8 +111,11 @@ interface StoreContextValue {
   products: Product[];
   orders: Order[];
   reviews: ProductReview[];
+  messages: ContactMessage[];
   session: AdminSession | null;
   loading: boolean;
+  incomingOrderCode: string | null;
+  clearIncomingOrderAlert: () => void;
   getProduct: (id: string) => Product | undefined;
   loginAdmin: (
     email: string,
@@ -93,7 +130,18 @@ interface StoreContextValue {
   ) => Promise<{ ok: boolean; order?: Order; message?: string }>;
   updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
   toggleProductAvailability: (productId: string) => Promise<void>;
-  updateProductPrice: (productId: string, price: number) => Promise<void>;
+  updateProduct: (
+    productId: string,
+    input: {
+      name: string;
+      price: number;
+      shortDescription: string;
+      image: string;
+    }
+  ) => Promise<{ ok: boolean; message?: string }>;
+  deleteProduct: (
+    productId: string
+  ) => Promise<{ ok: boolean; message?: string }>;
   addProduct: (input: {
     name: string;
     price: number;
@@ -101,6 +149,9 @@ interface StoreContextValue {
     shortDescription: string;
     image: string;
   }) => Promise<{ ok: boolean; message?: string }>;
+  uploadMenuImage: (
+    file: File
+  ) => Promise<{ url: string; storage: "supabase" | "local" }>;
   addReview: (input: {
     productId: string;
     name: string;
@@ -108,7 +159,16 @@ interface StoreContextValue {
     rating: number;
     comment: string;
   }) => Promise<{ ok: boolean; message?: string }>;
+  submitContactMessage: (input: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }) => Promise<{ ok: boolean; message?: string }>;
+  markMessageRead: (messageId: string) => Promise<void>;
+  deleteMessage: (messageId: string) => Promise<void>;
   refreshOrders: () => Promise<void>;
+  refreshMessages: () => Promise<void>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -125,17 +185,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [reviews, setReviews] = useState<ProductReview[]>(() =>
     mode === "local" ? readStorage(KEYS.reviews, []) : []
   );
+  const [messages, setMessages] = useState<ContactMessage[]>(() =>
+    mode === "local" ? readStorage(KEYS.messages, []) : []
+  );
   const [session, setSession] = useState<AdminSession | null>(() =>
     mode === "local" ? readStorage(KEYS.session, null) : null
   );
   const [loading, setLoading] = useState(mode === "supabase");
+  const [incomingOrderCode, setIncomingOrderCode] = useState<string | null>(null);
 
   const getProduct = useCallback(
     (id: string) => products.find((p) => p.id === id),
     [products]
   );
 
-  // Sync antar tab di Local Mode agar order dari "/" langsung muncul di "/admin"
+  // Sync antar tab di Local Mode
   useEffect(() => {
     if (mode !== "local") return;
     function onStorage(e: StorageEvent) {
@@ -143,10 +207,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setProducts(JSON.parse(e.newValue));
       }
       if (e.key === KEYS.orders && e.newValue) {
-        setOrders(JSON.parse(e.newValue));
+        const nextOrders = JSON.parse(e.newValue) as Order[];
+        if (nextOrders.length > orders.length && nextOrders[0]?.source === "online") {
+          setIncomingOrderCode(nextOrders[0].orderCode);
+        }
+        setOrders(nextOrders);
       }
       if (e.key === KEYS.reviews && e.newValue) {
         setReviews(JSON.parse(e.newValue));
+      }
+      if (e.key === KEYS.messages && e.newValue) {
+        setMessages(JSON.parse(e.newValue));
       }
       if (e.key === KEYS.session) {
         setSession(e.newValue ? JSON.parse(e.newValue) : null);
@@ -154,7 +225,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [mode]);
+  }, [mode, orders.length]);
 
   const fetchSupabaseProducts = useCallback(async () => {
     if (!supabase) return;
@@ -175,28 +246,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .order("created_at", { ascending: false });
 
     if (data) {
-      const mapped: Order[] = data.map((row) => ({
-        id: row.id,
-        orderCode: row.order_code,
-        source: row.source,
-        orderType: row.order_type,
-        customerName: row.customer_name,
-        notes: row.notes || "",
-        paymentMethod: row.payment_method,
-        paymentAmount: Number(row.payment_amount || 0),
-        changeAmount: Number(row.change_amount || 0),
-        totalAmount: Number(row.total_amount || 0),
-        status: row.status,
-        createdAt: row.created_at,
-        items: (row.order_items || []).map((item: Record<string, unknown>) => ({
-          productId: String(item.product_id),
-          productName: String(item.product_name),
-          unitPrice: Number(item.unit_price || 0),
-          qty: Number(item.qty || 1),
-          subtotal: Number(item.subtotal || 0),
-        })),
-      }));
-      setOrders(mapped);
+      setOrders(
+        data.map((row) => ({
+          id: row.id,
+          orderCode: row.order_code,
+          source: row.source,
+          orderType: row.order_type,
+          customerName: row.customer_name,
+          notes: row.notes || "",
+          paymentMethod: row.payment_method,
+          paymentAmount: Number(row.payment_amount || 0),
+          changeAmount: Number(row.change_amount || 0),
+          totalAmount: Number(row.total_amount || 0),
+          status: row.status,
+          createdAt: row.created_at,
+          items: (row.order_items || []).map((item: Record<string, unknown>) => ({
+            productId: String(item.product_id),
+            productName: String(item.product_name),
+            unitPrice: Number(item.unit_price || 0),
+            qty: Number(item.qty || 1),
+            subtotal: Number(item.subtotal || 0),
+          })),
+        }))
+      );
+    }
+  }, []);
+
+  const fetchSupabaseMessages = useCallback(async () => {
+    if (!supabase) return;
+    const { data } = await supabase
+      .from("contact_messages")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (data) {
+      setMessages(
+        data.map((row) => ({
+          id: row.id,
+          name: row.name,
+          email: row.email,
+          subject: row.subject,
+          message: row.message,
+          isRead: Boolean(row.is_read),
+          createdAt: row.created_at,
+        }))
+      );
     }
   }, []);
 
@@ -221,7 +315,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Bootstrap Supabase session & data + realtime listener
+  // Bootstrap Supabase session & data
   useEffect(() => {
     if (mode !== "supabase" || !supabase) return;
     const client = supabase;
@@ -234,7 +328,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const { data } = await client.auth.getSession();
       if (active && data.session?.user?.email) {
         setSession({ email: data.session.user.email, mode: "supabase" });
-        await fetchSupabaseOrders();
+        await Promise.all([fetchSupabaseOrders(), fetchSupabaseMessages()]);
       }
       if (active) setLoading(false);
     }
@@ -245,9 +339,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (next?.user?.email) {
         setSession({ email: next.user.email, mode: "supabase" });
         fetchSupabaseOrders();
+        fetchSupabaseMessages();
       } else {
         setSession(null);
         setOrders([]);
+        setMessages([]);
       }
     });
 
@@ -255,7 +351,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       active = false;
       authSub.subscription.unsubscribe();
     };
-  }, [mode, fetchSupabaseOrders, fetchSupabaseProducts, fetchSupabaseReviews]);
+  }, [
+    mode,
+    fetchSupabaseMessages,
+    fetchSupabaseOrders,
+    fetchSupabaseProducts,
+    fetchSupabaseReviews,
+  ]);
 
   // Realtime subscription untuk order masuk ketika admin login
   useEffect(() => {
@@ -266,7 +368,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "orders" },
-        () => {
+        (payload) => {
+          if (
+            payload.eventType === "INSERT" &&
+            payload.new &&
+            (payload.new as Record<string, unknown>).source === "online"
+          ) {
+            const code = String(
+              (payload.new as Record<string, unknown>).order_code || "Order Baru"
+            );
+            setIncomingOrderCode(code);
+          }
           fetchSupabaseOrders();
         }
       )
@@ -288,7 +400,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ok: true };
       }
 
-      // Local demo mode auth
       if (
         email.trim().toLowerCase() === DEMO_ADMIN_EMAIL &&
         password === DEMO_ADMIN_PASS
@@ -355,9 +466,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       const totalAmount = builtItems.reduce((sum, i) => sum + i.subtotal, 0);
       const paymentAmount =
-        input.source === "pos"
-          ? Number(input.paymentAmount || totalAmount)
-          : 0;
+        input.source === "pos" ? Number(input.paymentAmount || totalAmount) : 0;
       const changeAmount =
         input.source === "pos" && input.paymentMethod === "tunai"
           ? Math.max(0, paymentAmount - totalAmount)
@@ -370,7 +479,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const orderCode = generateOrderCode(orders.length);
 
       if (mode === "supabase" && supabase) {
-        // Order online wajib lewat RPC server agar harga divalidasi di DB & tidak butuh SELECT orders
         if (input.source === "online") {
           const { data: rpcOrder, error: rpcErr } = await supabase.rpc(
             "create_online_order",
@@ -454,7 +562,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ok: true, order: created };
       }
 
-      // Local Mode
       const created: Order = {
         id: `ord-${Date.now()}`,
         orderCode,
@@ -516,24 +623,108 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [getProduct, mode]
   );
 
-  const updateProductPrice = useCallback(
-    async (productId: string, price: number) => {
-      const cleanPrice = Math.max(0, Math.round(price));
+  const uploadMenuImage = useCallback(
+    async (file: File): Promise<{ url: string; storage: "supabase" | "local" }> => {
       if (mode === "supabase" && supabase) {
-        await supabase
-          .from("products")
-          .update({ price: cleanPrice, updated_at: new Date().toISOString() })
-          .eq("id", productId);
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+        const { error } = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .upload(fileName, file, { contentType: file.type, upsert: false });
+
+        if (!error) {
+          const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+          if (data?.publicUrl) {
+            return { url: data.publicUrl, storage: "supabase" };
+          }
+        }
       }
+
+      const dataUrl = await compressImageToDataUrl(file);
+      return { url: dataUrl, storage: "local" };
+    },
+    [mode]
+  );
+
+  const updateProduct = useCallback(
+    async (
+      productId: string,
+      input: {
+        name: string;
+        price: number;
+        shortDescription: string;
+        image: string;
+      }
+    ) => {
+      const cleanPrice = Math.max(0, Math.round(input.price));
+      const cleanName = input.name.trim();
+      const cleanDesc = input.shortDescription.trim();
+
+      if (!cleanName) return { ok: false, message: "Nama menu wajib diisi." };
+
+      if (mode === "supabase" && supabase) {
+        const { error } = await supabase
+          .from("products")
+          .update({
+            name: cleanName,
+            price: cleanPrice,
+            short_description: cleanDesc,
+            description: cleanDesc,
+            image: input.image,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", productId);
+        if (error) return { ok: false, message: error.message };
+      }
+
       setProducts((prev) => {
         const next = prev.map((p) =>
           p.id === productId
-            ? { ...p, price: cleanPrice, priceLabel: formatIDR(cleanPrice) }
+            ? {
+                ...p,
+                name: cleanName,
+                price: cleanPrice,
+                priceLabel: formatIDR(cleanPrice),
+                shortDescription: cleanDesc,
+                description: cleanDesc,
+                image: input.image,
+              }
             : p
         );
         if (mode === "local") writeStorage(KEYS.products, next);
         return next;
       });
+
+      return { ok: true };
+    },
+    [mode]
+  );
+
+  const deleteProduct = useCallback(
+    async (productId: string) => {
+      if (mode === "supabase" && supabase) {
+        const { error } = await supabase
+          .from("products")
+          .delete()
+          .eq("id", productId);
+        if (error) {
+          if (error.code === "23503") {
+            return {
+              ok: false,
+              message:
+                "Menu ini sudah tercatat di riwayat transaksi. Ubah status menjadi Habis saja agar laporan tetap utuh.",
+            };
+          }
+          return { ok: false, message: error.message };
+        }
+      }
+
+      setProducts((prev) => {
+        const next = prev.filter((p) => p.id !== productId);
+        if (mode === "local") writeStorage(KEYS.products, next);
+        return next;
+      });
+      return { ok: true };
     },
     [mode]
   );
@@ -557,16 +748,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
 
       const cleanPrice = Math.max(0, Math.round(input.price));
+      const desc =
+        input.shortDescription.trim() || "Fresh handcrafted chocolate drink.";
       const newProduct: Product = {
         id: slug,
         name: input.name.trim(),
         price: cleanPrice,
         priceLabel: formatIDR(cleanPrice),
         category: input.category.trim() || "Signature Menu",
-        shortDescription:
-          input.shortDescription.trim() || "Fresh handcrafted chocolate drink.",
-        description:
-          input.shortDescription.trim() || "Fresh handcrafted chocolate drink.",
+        shortDescription: desc,
+        description: desc,
         bestFor: "Everyday drink",
         tasteProfile: "Rich chocolate",
         size: "Regular",
@@ -646,13 +837,89 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [fetchSupabaseReviews, mode, reviews]
   );
 
+  const submitContactMessage = useCallback(
+    async (input: {
+      name: string;
+      email: string;
+      subject: string;
+      message: string;
+    }) => {
+      if (mode === "supabase" && supabase) {
+        const { error } = await supabase.from("contact_messages").insert({
+          name: input.name.trim(),
+          email: input.email.trim(),
+          subject: input.subject.trim(),
+          message: input.message.trim(),
+        });
+        if (error) return { ok: false, message: error.message };
+        if (session) await fetchSupabaseMessages();
+        return { ok: true };
+      }
+
+      const newMsg: ContactMessage = {
+        id: `msg-${Date.now()}`,
+        name: input.name.trim(),
+        email: input.email.trim(),
+        subject: input.subject.trim(),
+        message: input.message.trim(),
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      };
+      const next = [newMsg, ...messages];
+      setMessages(next);
+      writeStorage(KEYS.messages, next);
+      return { ok: true };
+    },
+    [fetchSupabaseMessages, messages, mode, session]
+  );
+
+  const markMessageRead = useCallback(
+    async (messageId: string) => {
+      if (mode === "supabase" && supabase) {
+        await supabase
+          .from("contact_messages")
+          .update({ is_read: true })
+          .eq("id", messageId);
+      }
+      setMessages((prev) => {
+        const next = prev.map((m) =>
+          m.id === messageId ? { ...m, isRead: true } : m
+        );
+        if (mode === "local") writeStorage(KEYS.messages, next);
+        return next;
+      });
+    },
+    [mode]
+  );
+
+  const deleteMessage = useCallback(
+    async (messageId: string) => {
+      if (mode === "supabase" && supabase) {
+        await supabase.from("contact_messages").delete().eq("id", messageId);
+      }
+      setMessages((prev) => {
+        const next = prev.filter((m) => m.id !== messageId);
+        if (mode === "local") writeStorage(KEYS.messages, next);
+        return next;
+      });
+    },
+    [mode]
+  );
+
   const refreshOrders = useCallback(async () => {
-    if (mode === "supabase") {
-      await fetchSupabaseOrders();
-    } else {
-      setOrders(readStorage(KEYS.orders, []));
-    }
+    if (mode === "supabase") await fetchSupabaseOrders();
+    else setOrders(readStorage(KEYS.orders, []));
   }, [fetchSupabaseOrders, mode]);
+
+  const refreshMessages = useCallback(async () => {
+    if (mode === "supabase") await fetchSupabaseMessages();
+    else setMessages(readStorage(KEYS.messages, []));
+  }, [fetchSupabaseMessages, mode]);
+
+  const clearIncomingOrderAlert = useCallback(
+    () => setIncomingOrderCode(null),
+    []
+  );
 
   const value = useMemo(
     () => ({
@@ -660,8 +927,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       products,
       orders,
       reviews,
+      messages,
       session,
       loading,
+      incomingOrderCode,
+      clearIncomingOrderAlert,
       getProduct,
       loginAdmin,
       logoutAdmin,
@@ -669,18 +939,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       createOrder,
       updateOrderStatus,
       toggleProductAvailability,
-      updateProductPrice,
+      updateProduct,
+      deleteProduct,
       addProduct,
+      uploadMenuImage,
       addReview,
+      submitContactMessage,
+      markMessageRead,
+      deleteMessage,
       refreshOrders,
+      refreshMessages,
     }),
     [
       mode,
       products,
       orders,
       reviews,
+      messages,
       session,
       loading,
+      incomingOrderCode,
+      clearIncomingOrderAlert,
       getProduct,
       loginAdmin,
       logoutAdmin,
@@ -688,10 +967,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       createOrder,
       updateOrderStatus,
       toggleProductAvailability,
-      updateProductPrice,
+      updateProduct,
+      deleteProduct,
       addProduct,
+      uploadMenuImage,
       addReview,
+      submitContactMessage,
+      markMessageRead,
+      deleteMessage,
       refreshOrders,
+      refreshMessages,
     ]
   );
 

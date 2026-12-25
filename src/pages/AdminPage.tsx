@@ -2,24 +2,48 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AdminLogin } from "../components/admin/AdminLogin";
 import { MenuTab } from "../components/admin/MenuTab";
+import { MessagesTab } from "../components/admin/MessagesTab";
 import { OrdersTab } from "../components/admin/OrdersTab";
 import { PosTab } from "../components/admin/PosTab";
 import { ReceiptModal } from "../components/admin/ReceiptModal";
 import { ReportsTab } from "../components/admin/ReportsTab";
 import { useStore } from "../context/StoreContext";
 import { STORE_INFO } from "../data/products";
+import { playOrderChime } from "../lib/sound";
 import type { Order } from "../types/store";
 
-type AdminTab = "orders" | "pos" | "menu" | "reports";
+type AdminTab = "orders" | "pos" | "menu" | "messages" | "reports";
 
 export function AdminPage() {
-  const { session, orders, logoutAdmin, resetAdminPassword, loading } =
-    useStore();
+  const {
+    session,
+    orders,
+    messages,
+    incomingOrderCode,
+    clearIncomingOrderAlert,
+    logoutAdmin,
+    resetAdminPassword,
+    loading,
+  } = useStore();
   const [activeTab, setActiveTab] = useState<AdminTab>("orders");
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [toastCode, setToastCode] = useState<string | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
+
+  // Notifikasi toast + bunyi chime saat order online baru masuk
+  useEffect(() => {
+    if (!incomingOrderCode) return;
+    setToastCode(incomingOrderCode);
+    if (soundEnabled) playOrderChime();
+    const timer = window.setTimeout(() => {
+      setToastCode(null);
+      clearIncomingOrderAlert();
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [incomingOrderCode, soundEnabled, clearIncomingOrderAlert]);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -58,6 +82,7 @@ export function AdminPage() {
   }
 
   const pendingCount = orders.filter((o) => o.status === "pending").length;
+  const unreadMessagesCount = messages.filter((m) => !m.isRead).length;
   const userInitial = (session.email[0] || "A").toUpperCase();
 
   async function handleForgotPassword() {
@@ -80,6 +105,22 @@ export function AdminPage() {
               <i className="bi bi-shop" />
               <span className="d-none d-sm-inline">Storefront</span>
             </Link>
+
+            <button
+              type="button"
+              className="admin-sound-btn"
+              aria-label={
+                soundEnabled
+                  ? "Matikan bunyi notifikasi order"
+                  : "Aktifkan bunyi notifikasi order"
+              }
+              title={
+                soundEnabled ? "Suara notif: ON" : "Suara notif: OFF"
+              }
+              onClick={() => setSoundEnabled((prev) => !prev)}
+            >
+              <i className={soundEnabled ? "bi bi-bell" : "bi bi-bell-slash"} />
+            </button>
 
             <div className="admin-account-wrap" ref={accountRef}>
               <button
@@ -163,6 +204,17 @@ export function AdminPage() {
           <button
             type="button"
             role="tab"
+            className={`admin-tab-btn ${activeTab === "messages" ? "aktif" : ""}`}
+            onClick={() => setActiveTab("messages")}
+          >
+            <i className="bi bi-envelope" /> Pesan
+            {unreadMessagesCount > 0 && (
+              <span className="admin-tab-badge">{unreadMessagesCount}</span>
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
             className={`admin-tab-btn ${activeTab === "reports" ? "aktif" : ""}`}
             onClick={() => setActiveTab("reports")}
           >
@@ -175,6 +227,7 @@ export function AdminPage() {
         )}
         {activeTab === "pos" && <PosTab onOrderCreated={setReceiptOrder} />}
         {activeTab === "menu" && <MenuTab />}
+        {activeTab === "messages" && <MessagesTab />}
         {activeTab === "reports" && <ReportsTab />}
       </div>
 
@@ -182,6 +235,23 @@ export function AdminPage() {
         order={receiptOrder}
         onClose={() => setReceiptOrder(null)}
       />
+
+      {/* Toast notifikasi order online baru */}
+      <div
+        className={`admin-order-toast ${toastCode ? "tampil" : ""}`}
+        role="status"
+        aria-live="polite"
+        onClick={() => {
+          setActiveTab("orders");
+          setToastCode(null);
+          clearIncomingOrderAlert();
+        }}
+      >
+        <i className="bi bi-bell-fill" />
+        <span>
+          Order online baru masuk: <strong>{toastCode}</strong>
+        </span>
+      </div>
     </div>
   );
 }

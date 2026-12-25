@@ -1,68 +1,52 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
+import type { Product } from "../../types/store";
 
 const MAX_FILE_SIZE_MB = 5;
-const MAX_IMAGE_DIM = 900;
-
-function compressImageToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("File bukan gambar yang valid."));
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > MAX_IMAGE_DIM || height > MAX_IMAGE_DIM) {
-          const ratio = Math.min(MAX_IMAGE_DIM / width, MAX_IMAGE_DIM / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(String(reader.result));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 export function MenuTab() {
   const {
     products,
     toggleProductAvailability,
-    updateProductPrice,
+    updateProduct,
+    deleteProduct,
     addProduct,
+    uploadMenuImage,
   } = useStore();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [priceDraft, setPriceDraft] = useState("");
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [shortDesc, setShortDesc] = useState("");
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>("");
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
 
-  async function savePrice(productId: string) {
-    const parsed = Number(priceDraft);
-    if (!Number.isFinite(parsed) || parsed < 0) return;
-    await updateProductPrice(productId, parsed);
+  function startEdit(product: Product) {
+    setEditingId(product.id);
+    setName(product.name);
+    setPrice(String(product.price));
+    setShortDesc(product.shortDescription);
+    setImageUrl(product.image);
+    setImageName(product.name);
+    setFeedback(null);
+  }
+
+  function resetForm() {
     setEditingId(null);
+    setName("");
+    setPrice("");
+    setShortDesc("");
+    setImageUrl(null);
+    setImageName("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
@@ -87,13 +71,17 @@ export function MenuTab() {
 
     try {
       setUploading(true);
-      const dataUrl = await compressImageToDataUrl(file);
-      setImagePreview(dataUrl);
-      setImageName(file.name);
+      const uploaded = await uploadMenuImage(file);
+      setImageUrl(uploaded.url);
+      setImageName(
+        uploaded.storage === "supabase"
+          ? `${file.name} (Supabase Storage)`
+          : file.name
+      );
     } catch (err) {
       setFeedback({
         type: "err",
-        text: err instanceof Error ? err.message : "Gagal memproses gambar.",
+        text: err instanceof Error ? err.message : "Gagal mengunggah gambar.",
       });
     } finally {
       setUploading(false);
@@ -101,12 +89,12 @@ export function MenuTab() {
   }
 
   function clearImage() {
-    setImagePreview(null);
+    setImageUrl(null);
     setImageName("");
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-  async function handleAdd(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setFeedback(null);
     const parsedPrice = Number(price);
@@ -114,30 +102,54 @@ export function MenuTab() {
       setFeedback({ type: "err", text: "Isi nama menu dan harga yang valid." });
       return;
     }
-    if (!imagePreview) {
-      setFeedback({ type: "err", text: "Upload gambar menu terlebih dahulu." });
+    if (!imageUrl) {
+      setFeedback({ type: "err", text: "Upload foto menu terlebih dahulu." });
       return;
     }
 
-    const res = await addProduct({
-      name,
-      price: parsedPrice,
-      category: "Signature Menu",
-      shortDescription: shortDesc,
-      image: imagePreview,
-    });
+    setSaving(true);
+    const res = editingId
+      ? await updateProduct(editingId, {
+          name,
+          price: parsedPrice,
+          shortDescription: shortDesc,
+          image: imageUrl,
+        })
+      : await addProduct({
+          name,
+          price: parsedPrice,
+          category: "Signature Menu",
+          shortDescription: shortDesc,
+          image: imageUrl,
+        });
+    setSaving(false);
+
     if (!res.ok) {
       setFeedback({
         type: "err",
-        text: res.message || "Gagal menambah menu.",
+        text: res.message || "Gagal menyimpan menu.",
       });
       return;
     }
-    setName("");
-    setPrice("");
-    setShortDesc("");
-    clearImage();
-    setFeedback({ type: "ok", text: "Menu baru berhasil ditambahkan." });
+
+    const msg = editingId
+      ? "Perubahan menu berhasil disimpan."
+      : "Menu baru berhasil ditambahkan.";
+    resetForm();
+    setFeedback({ type: "ok", text: msg });
+  }
+
+  async function handleDelete(product: Product) {
+    setFeedback(null);
+    if (!window.confirm(`Hapus menu "${product.name}"?`)) return;
+
+    const res = await deleteProduct(product.id);
+    if (!res.ok) {
+      setFeedback({ type: "err", text: res.message || "Gagal menghapus menu." });
+      return;
+    }
+    if (editingId === product.id) resetForm();
+    setFeedback({ type: "ok", text: `Menu "${product.name}" telah dihapus.` });
   }
 
   return (
@@ -157,7 +169,10 @@ export function MenuTab() {
               </thead>
               <tbody>
                 {products.map((product) => (
-                  <tr key={product.id}>
+                  <tr
+                    key={product.id}
+                    className={editingId === product.id ? "table-warning bg-opacity-25" : ""}
+                  >
                     <td>
                       <div className="d-flex align-items-center gap-3">
                         <img
@@ -167,34 +182,14 @@ export function MenuTab() {
                         />
                         <div>
                           <div className="fw-bold text-dark">{product.name}</div>
-                          <small className="text-muted">
-                            {product.category}
+                          <small className="text-muted d-block">
+                            {product.shortDescription.slice(0, 48)}
+                            {product.shortDescription.length > 48 ? "…" : ""}
                           </small>
                         </div>
                       </div>
                     </td>
-                    <td>
-                      {editingId === product.id ? (
-                        <div className="d-flex gap-1 align-items-center">
-                          <input
-                            type="number"
-                            className="form-control form-control-sm"
-                            style={{ width: 110 }}
-                            value={priceDraft}
-                            onChange={(e) => setPriceDraft(e.target.value)}
-                          />
-                          <button
-                            type="button"
-                            className="admin-btn-primary"
-                            onClick={() => savePrice(product.id)}
-                          >
-                            Simpan
-                          </button>
-                        </div>
-                      ) : (
-                        <span>{formatIDR(product.price)}</span>
-                      )}
-                    </td>
+                    <td className="text-nowrap">{formatIDR(product.price)}</td>
                     <td>
                       <button
                         type="button"
@@ -206,17 +201,24 @@ export function MenuTab() {
                         {product.available ? "Tersedia" : "Habis"}
                       </button>
                     </td>
-                    <td className="text-end">
-                      <button
-                        type="button"
-                        className="admin-btn-outline"
-                        onClick={() => {
-                          setEditingId(product.id);
-                          setPriceDraft(String(product.price));
-                        }}
-                      >
-                        Edit Harga
-                      </button>
+                    <td className="text-end text-nowrap">
+                      <div className="d-inline-flex gap-1">
+                        <button
+                          type="button"
+                          className="admin-btn-outline"
+                          onClick={() => startEdit(product)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-btn-danger"
+                          aria-label={`Hapus ${product.name}`}
+                          onClick={() => handleDelete(product)}
+                        >
+                          <i className="bi bi-trash" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -228,7 +230,21 @@ export function MenuTab() {
 
       <div className="col-lg-4">
         <div className="admin-panel-card">
-          <h3 className="admin-section-title mb-3">Tambah Menu</h3>
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h3 className="admin-section-title mb-0">
+              {editingId ? "Edit Menu" : "Tambah Menu"}
+            </h3>
+            {editingId && (
+              <button
+                type="button"
+                className="btn btn-link p-0 admin-back-link text-decoration-none"
+                onClick={resetForm}
+              >
+                Batal
+              </button>
+            )}
+          </div>
+
           {feedback && (
             <div
               className={
@@ -240,7 +256,8 @@ export function MenuTab() {
               {feedback.text}
             </div>
           )}
-          <form onSubmit={handleAdd}>
+
+          <form onSubmit={handleSubmit}>
             <div className="mb-3">
               <label className="label-form" htmlFor="newMenuImage">
                 Foto Menu
@@ -254,18 +271,19 @@ export function MenuTab() {
                 onChange={handleFileChange}
               />
 
-              {imagePreview ? (
+              {imageUrl ? (
                 <div className="admin-upload-preview">
-                  <img src={imagePreview} alt="Preview menu baru" />
+                  <img src={imageUrl} alt="Preview menu" />
                   <div className="admin-upload-preview-bar">
                     <span className="admin-upload-filename">{imageName}</span>
                     <div className="d-flex gap-2">
                       <button
                         type="button"
                         className="admin-btn-outline"
+                        disabled={uploading}
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        Ganti
+                        {uploading ? "..." : "Ganti"}
                       </button>
                       <button
                         type="button"
@@ -287,7 +305,7 @@ export function MenuTab() {
                 >
                   <i className="bi bi-cloud-arrow-up" />
                   <strong>
-                    {uploading ? "Memproses gambar..." : "Upload Foto Menu"}
+                    {uploading ? "Mengunggah foto..." : "Upload Foto Menu"}
                   </strong>
                   <span>JPG, PNG, atau WebP (maks. 5 MB)</span>
                 </button>
@@ -328,7 +346,7 @@ export function MenuTab() {
               <textarea
                 id="newMenuDesc"
                 className="input-form"
-                rows={2}
+                rows={3}
                 value={shortDesc}
                 onChange={(e) => setShortDesc(e.target.value)}
                 placeholder="Rasa manis seimbang..."
@@ -337,9 +355,13 @@ export function MenuTab() {
             <button
               type="submit"
               className="tombol-utama tombol-solid tombol-lebar"
-              disabled={uploading}
+              disabled={uploading || saving}
             >
-              Tambah Menu
+              {saving
+                ? "Menyimpan..."
+                : editingId
+                  ? "Simpan Perubahan"
+                  : "Tambah Menu"}
             </button>
           </form>
         </div>

@@ -20,7 +20,7 @@ interface ContactErrors {
 }
 
 export function HomePage() {
-  const { products } = useStore();
+  const { products, submitContactMessage } = useStore();
   useRevealOnScroll("home");
 
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -68,8 +68,16 @@ export function HomePage() {
     }
 
     setSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    const res = await submitContactMessage({ name, email, subject, message });
     setSubmitting(false);
+
+    if (!res.ok) {
+      setFormStatus({
+        type: "gagal",
+        text: res.message || "Gagal mengirim pesan. Silakan coba lagi.",
+      });
+      return;
+    }
 
     setName("");
     setEmail("");

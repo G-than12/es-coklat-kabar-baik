@@ -50,6 +50,16 @@ export interface ProductReview {
   createdAt: string;
 }
 
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 export type OrderSource = "online" | "pos";
 export type OrderType = "dine_in" | "takeaway";
 export type PaymentMethod = "tunai" | "qris" | "transfer" | "belum_bayar";

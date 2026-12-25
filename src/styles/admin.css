@@ -237,6 +237,59 @@
   color: var(--warna-merah-brand);
 }
 
+.admin-sound-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--warna-garis);
+  background: #fff;
+  color: var(--warna-judul);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-sound-btn:hover {
+  border-color: var(--warna-aksen);
+  color: var(--warna-merah-brand);
+}
+
+.pesan-baru {
+  border-left: 3px solid var(--warna-merah-brand);
+}
+
+.admin-order-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  background: var(--warna-judul);
+  color: #fdfcf8;
+  padding: 13px 20px;
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(62, 43, 38, 0.25);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  z-index: 1090;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s var(--ease-halus);
+}
+
+.admin-order-toast i {
+  color: #f3c98b;
+}
+
+.admin-order-toast.tampil {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
 /* Account Icon & Dropdown */
 .admin-account-wrap {
   position: relative;

@@ -1,12 +1,37 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
 
+type DateRange = "today" | "7days" | "all";
+
+const RANGE_LABELS: Record<DateRange, string> = {
+  today: "Hari Ini",
+  "7days": "7 Hari",
+  all: "Semua",
+};
+
 export function ReportsTab() {
   const { orders } = useStore();
+  const [range, setRange] = useState<DateRange>("all");
+
+  const filteredOrders = useMemo(() => {
+    if (range === "all") return orders;
+    const now = new Date();
+    const startOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    ).getTime();
+    const cutoff =
+      range === "today"
+        ? startOfToday
+        : startOfToday - 6 * 24 * 60 * 60 * 1000;
+
+    return orders.filter((o) => new Date(o.createdAt).getTime() >= cutoff);
+  }, [orders, range]);
 
   const stats = useMemo(() => {
-    const valid = orders.filter((o) => o.status !== "cancelled");
+    const valid = filteredOrders.filter((o) => o.status !== "cancelled");
     const revenue = valid.reduce((sum, o) => sum + o.totalAmount, 0);
     const totalCups = valid.reduce(
       (sum, o) => sum + o.items.reduce((s, i) => s + i.qty, 0),
@@ -14,7 +39,10 @@ export function ReportsTab() {
     );
     const avgOrder = valid.length ? Math.round(revenue / valid.length) : 0;
 
-    const productMap = new Map<string, { name: string; qty: number; revenue: number }>();
+    const productMap = new Map<
+      string,
+      { name: string; qty: number; revenue: number }
+    >();
     valid.forEach((order) => {
       order.items.forEach((item) => {
         const prev = productMap.get(item.productId) || {
@@ -43,7 +71,7 @@ export function ReportsTab() {
       topProducts,
       maxQty,
     };
-  }, [orders]);
+  }, [filteredOrders]);
 
   function exportCsv() {
     const header = [
@@ -57,7 +85,7 @@ export function ReportsTab() {
       "Total",
       "Status",
     ];
-    const rows = orders.map((o) => [
+    const rows = filteredOrders.map((o) => [
       o.orderCode,
       new Date(o.createdAt).toLocaleString("id-ID"),
       o.source,
@@ -73,13 +101,39 @@ export function ReportsTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `laporan-es-coklat-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `laporan-es-coklat-${range}-${new Date()
+      .toISOString()
+      .slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
 
   return (
     <div>
+      <div className="admin-toolbar">
+        <div className="admin-filter-group">
+          {(["today", "7days", "all"] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`admin-pill ${range === key ? "aktif" : ""}`}
+              onClick={() => setRange(key)}
+            >
+              {RANGE_LABELS[key]}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="admin-btn-outline"
+          disabled={filteredOrders.length === 0}
+          onClick={exportCsv}
+        >
+          <i className="bi bi-download" /> Export CSV
+        </button>
+      </div>
+
       <div className="row g-3 mb-4">
         <div className="col-6 col-lg-3">
           <div className="admin-kpi-card">
@@ -116,7 +170,9 @@ export function ReportsTab() {
           <div className="admin-panel-card h-100">
             <h3 className="admin-section-title mb-3">Menu Terlaris</h3>
             {stats.topProducts.length === 0 ? (
-              <p className="text-muted mb-0">Belum ada data penjualan.</p>
+              <p className="text-muted mb-0">
+                Belum ada data penjualan pada periode ini.
+              </p>
             ) : (
               <div className="d-grid gap-3">
                 {stats.topProducts.map((item) => (
@@ -131,7 +187,10 @@ export function ReportsTab() {
                       <div
                         className="admin-bar-fill"
                         style={{
-                          width: `${Math.max(8, (item.qty / stats.maxQty) * 100)}%`,
+                          width: `${Math.max(
+                            8,
+                            (item.qty / stats.maxQty) * 100
+                          )}%`,
                         }}
                       />
                     </div>
@@ -144,19 +203,11 @@ export function ReportsTab() {
 
         <div className="col-lg-7">
           <div className="admin-panel-card h-100">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <h3 className="admin-section-title mb-0">Riwayat Transaksi</h3>
-              <button
-                type="button"
-                className="admin-btn-outline"
-                disabled={orders.length === 0}
-                onClick={exportCsv}
-              >
-                <i className="bi bi-download" /> Export CSV
-              </button>
-            </div>
-            {orders.length === 0 ? (
-              <p className="text-muted mb-0">Belum ada transaksi tercatat.</p>
+            <h3 className="admin-section-title mb-3">Riwayat Transaksi</h3>
+            {filteredOrders.length === 0 ? (
+              <p className="text-muted mb-0">
+                Belum ada transaksi tercatat pada periode ini.
+              </p>
             ) : (
               <div className="table-responsive">
                 <table className="table admin-table align-middle mb-0">
@@ -170,7 +221,7 @@ export function ReportsTab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {orders.slice(0, 12).map((o) => (
+                    {filteredOrders.slice(0, 15).map((o) => (
                       <tr key={o.id}>
                         <td className="fw-bold">{o.orderCode}</td>
                         <td>{o.customerName}</td>
