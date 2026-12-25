@@ -1,5 +1,5 @@
-import { formatIDR } from "../../data/products";
-import { STORE_INFO } from "../../data/products";
+import { useEffect } from "react";
+import { STORE_INFO, formatIDR } from "../../data/products";
 import type { Order } from "../../types/store";
 
 interface ReceiptModalProps {
@@ -8,13 +8,29 @@ interface ReceiptModalProps {
 }
 
 export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
+  useEffect(() => {
+    if (!order) return;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [order, onClose]);
+
   if (!order) return null;
+
+  const isUnpaid = order.paymentMethod === "belum_bayar";
 
   return (
     <div
       className="modal-backdrop-custom receipt-backdrop"
       role="dialog"
       aria-modal="true"
+      aria-label="Struk Pembayaran"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -73,7 +89,9 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
           </div>
           <div className="receipt-row">
             <span>Pembayaran</span>
-            <span className="text-uppercase">{order.paymentMethod.replace("_", " ")}</span>
+            <span className="text-uppercase">
+              {order.paymentMethod.replace("_", " ")}
+            </span>
           </div>
           {order.source === "pos" && order.paymentMethod === "tunai" && (
             <>
@@ -103,10 +121,18 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
           </div>
         </div>
 
+        {isUnpaid && (
+          <div className="admin-alert-error mt-3 mb-0 no-print">
+            Pembayaran belum dikonfirmasi. Selesaikan / pilih metode bayar di
+            tab <strong>Orders</strong> sebelum mencetak struk.
+          </div>
+        )}
+
         <div className="receipt-actions no-print">
           <button
             type="button"
             className="tombol-utama tombol-solid flex-fill"
+            disabled={isUnpaid}
             onClick={() => window.print()}
           >
             <i className="bi bi-printer" /> Cetak Struk
