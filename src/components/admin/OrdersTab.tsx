@@ -10,6 +10,8 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Batal",
 };
 
+const PAGE_SIZE = 10;
+
 interface OrdersTabProps {
   onPrintReceipt: (order: Order) => void;
 }
@@ -18,9 +20,12 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
   const { orders, updateOrderStatus, refreshOrders } = useStore();
   const [filter, setFilter] = useState<"all" | OrderStatus>("all");
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered =
     filter === "all" ? orders : orders.filter((o) => o.status === filter);
+  const visibleOrders = filtered.slice(0, visibleCount);
+  const remaining = Math.max(0, filtered.length - visibleOrders.length);
 
   const countByStatus = (st: OrderStatus) =>
     orders.filter((o) => o.status === st).length;
@@ -43,7 +48,10 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
                 key={key}
                 type="button"
                 className={`admin-pill ${filter === key ? "aktif" : ""}`}
-                onClick={() => setFilter(key)}
+                onClick={() => {
+                  setFilter(key);
+                  setVisibleCount(PAGE_SIZE);
+                }}
               >
                 {key === "all" ? "Semua" : STATUS_LABELS[key]}{" "}
                 <span className="admin-pill-count">
@@ -73,7 +81,7 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
         </div>
       ) : (
         <div className="row g-3">
-          {filtered.map((order) => (
+          {visibleOrders.map((order) => (
             <div className="col-lg-6" key={order.id}>
               <div className="admin-order-card">
                 <div className="admin-order-head">
@@ -204,6 +212,21 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {remaining > 0 && (
+        <div className="text-center mt-4">
+          <div className="text-muted small mb-2">
+            Menampilkan {visibleOrders.length} dari {filtered.length} pesanan
+          </div>
+          <button
+            type="button"
+            className="admin-btn-outline px-4 py-2"
+            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+          >
+            Muat {Math.min(PAGE_SIZE, remaining)} Order Lagi
+          </button>
         </div>
       )}
     </div>
