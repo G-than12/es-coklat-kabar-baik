@@ -960,10 +960,82 @@
   border-radius: 999px;
 }
 
+/* Animasi mikro cepat & fungsional untuk panel /admin */
+.admin-tab-panel {
+  animation: adminPanelIn 0.2s var(--ease-halus) both;
+}
+
+@keyframes adminPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-order-card,
+.admin-kpi-card {
+  transition: transform 0.22s var(--ease-halus), box-shadow 0.22s var(--ease-halus), border-color 0.2s ease;
+}
+
+.admin-order-card:hover,
+.admin-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(62, 43, 38, 0.08);
+  border-color: rgba(165, 120, 101, 0.38);
+}
+
+.admin-btn-primary:active,
+.admin-btn-outline:active,
+.admin-btn-danger:active,
+.pos-product-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Pilihan cepat metode pembayaran saat menyelesaikan order online */
+.admin-pay-confirm {
+  padding-top: 12px;
+  border-top: 1px dashed var(--warna-garis);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  animation: adminPanelIn 0.16s var(--ease-halus) both;
+}
+
+.admin-pay-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--warna-judul);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.admin-pay-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .admin-bar-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--warna-aksen), var(--warna-merah-brand));
   border-radius: 999px;
+  transform-origin: left;
+  animation: adminBarGrow 0.45s var(--ease-halus) both;
+}
+
+@keyframes adminBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Thermal Receipt Modal */

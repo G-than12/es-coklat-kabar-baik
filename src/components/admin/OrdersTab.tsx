@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../../context/StoreContext";
 import { formatIDR } from "../../data/products";
-import type { Order, OrderStatus } from "../../types/store";
+import type { Order, OrderStatus, PaymentMethod } from "../../types/store";
 
 const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "Pending",
@@ -17,12 +17,21 @@ interface OrdersTabProps {
 export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
   const { orders, updateOrderStatus, refreshOrders } = useStore();
   const [filter, setFilter] = useState<"all" | OrderStatus>("all");
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
 
   const filtered =
     filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
   const countByStatus = (st: OrderStatus) =>
     orders.filter((o) => o.status === st).length;
+
+  async function handleCompleteWithPayment(
+    order: Order,
+    method: PaymentMethod
+  ) {
+    await updateOrderStatus(order.id, "completed", method);
+    setPayingOrderId(null);
+  }
 
   return (
     <div>
@@ -109,48 +118,89 @@ export function OrdersTab({ onPrintReceipt }: OrdersTabProps) {
                   )}
                 </div>
 
-                <div className="admin-order-foot">
-                  <div className="admin-order-total">
-                    {formatIDR(order.totalAmount)}
+                {payingOrderId === order.id ? (
+                  <div className="admin-pay-confirm">
+                    <span className="admin-pay-label">Dibayar via:</span>
+                    <div className="admin-pay-options">
+                      {(["tunai", "qris", "transfer"] as const).map((method) => (
+                        <button
+                          key={method}
+                          type="button"
+                          className="admin-btn-primary"
+                          onClick={() => handleCompleteWithPayment(order, method)}
+                        >
+                          {method.toUpperCase()}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="admin-btn-outline"
+                        onClick={() => setPayingOrderId(null)}
+                      >
+                        Batal
+                      </button>
+                    </div>
                   </div>
-                  <div className="admin-order-actions">
-                    {order.status === "pending" && (
-                      <>
+                ) : (
+                  <div className="admin-order-foot">
+                    <div className="admin-order-total">
+                      {formatIDR(order.totalAmount)}
+                    </div>
+                    <div className="admin-order-actions">
+                      {order.status === "pending" && (
+                        <>
+                          <button
+                            type="button"
+                            className="admin-btn-primary"
+                            onClick={() => updateOrderStatus(order.id, "preparing")}
+                          >
+                            Proses
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-btn-danger"
+                            onClick={() => updateOrderStatus(order.id, "cancelled")}
+                          >
+                            Batal
+                          </button>
+                        </>
+                      )}
+                      {order.status === "preparing" && (
                         <button
                           type="button"
                           className="admin-btn-primary"
-                          onClick={() => updateOrderStatus(order.id, "preparing")}
+                          onClick={() => {
+                            if (order.paymentMethod === "belum_bayar") {
+                              setPayingOrderId(order.id);
+                            } else {
+                              updateOrderStatus(order.id, "completed");
+                            }
+                          }}
                         >
-                          Proses
+                          Selesai
                         </button>
-                        <button
-                          type="button"
-                          className="admin-btn-danger"
-                          onClick={() => updateOrderStatus(order.id, "cancelled")}
-                        >
-                          Batal
-                        </button>
-                      </>
-                    )}
-                    {order.status === "preparing" && (
+                      )}
+                      {order.status === "completed" &&
+                        order.paymentMethod === "belum_bayar" && (
+                          <button
+                            type="button"
+                            className="admin-btn-outline"
+                            onClick={() => setPayingOrderId(order.id)}
+                          >
+                            Set Bayar
+                          </button>
+                        )}
                       <button
                         type="button"
-                        className="admin-btn-primary"
-                        onClick={() => updateOrderStatus(order.id, "completed")}
+                        className="admin-btn-outline"
+                        title="Cetak struk"
+                        onClick={() => onPrintReceipt(order)}
                       >
-                        Selesai
+                        <i className="bi bi-printer" />
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className="admin-btn-outline"
-                      title="Cetak struk"
-                      onClick={() => onPrintReceipt(order)}
-                    >
-                      <i className="bi bi-printer" />
-                    </button>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           ))}

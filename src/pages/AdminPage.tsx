@@ -222,13 +222,15 @@ export function AdminPage() {
           </button>
         </div>
 
-        {activeTab === "orders" && (
-          <OrdersTab onPrintReceipt={setReceiptOrder} />
-        )}
-        {activeTab === "pos" && <PosTab onOrderCreated={setReceiptOrder} />}
-        {activeTab === "menu" && <MenuTab />}
-        {activeTab === "messages" && <MessagesTab />}
-        {activeTab === "reports" && <ReportsTab />}
+        <div key={activeTab} className="admin-tab-panel">
+          {activeTab === "orders" && (
+            <OrdersTab onPrintReceipt={setReceiptOrder} />
+          )}
+          {activeTab === "pos" && <PosTab onOrderCreated={setReceiptOrder} />}
+          {activeTab === "menu" && <MenuTab />}
+          {activeTab === "messages" && <MessagesTab />}
+          {activeTab === "reports" && <ReportsTab />}
+        </div>
       </div>
 
       <ReceiptModal

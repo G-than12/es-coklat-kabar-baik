@@ -16,6 +16,7 @@ import type {
   Order,
   OrderItem,
   OrderStatus,
+  PaymentMethod,
   Product,
   ProductReview,
 } from "../types/store";
@@ -128,7 +129,11 @@ interface StoreContextValue {
   createOrder: (
     input: CreateOrderInput
   ) => Promise<{ ok: boolean; order?: Order; message?: string }>;
-  updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
+  updateOrderStatus: (
+    orderId: string,
+    status: OrderStatus,
+    paymentMethod?: PaymentMethod
+  ) => Promise<void>;
   toggleProductAvailability: (productId: string) => Promise<void>;
   updateProduct: (
     productId: string,
@@ -586,12 +591,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const updateOrderStatus = useCallback(
-    async (orderId: string, status: OrderStatus) => {
+    async (
+      orderId: string,
+      status: OrderStatus,
+      paymentMethod?: PaymentMethod
+    ) => {
       if (mode === "supabase" && supabase) {
-        await supabase.from("orders").update({ status }).eq("id", orderId);
+        const patch: Record<string, string> = { status };
+        if (paymentMethod) patch.payment_method = paymentMethod;
+        await supabase.from("orders").update(patch).eq("id", orderId);
       }
       setOrders((prev) => {
-        const next = prev.map((o) => (o.id === orderId ? { ...o, status } : o));
+        const next = prev.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                status,
+                ...(paymentMethod ? { paymentMethod } : {}),
+              }
+            : o
+        );
         if (mode === "local") writeStorage(KEYS.orders, next);
         return next;
       });
