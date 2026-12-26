@@ -38,6 +38,13 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
       <div className="receipt-card">
         <div className="receipt-printable" id="receiptArea">
           <div className="receipt-header">
+            <img
+              src="/images/logo-512.png"
+              alt={STORE_INFO.brandName}
+              className="receipt-logo"
+              width={60}
+              height={60}
+            />
             <div className="receipt-brand">{STORE_INFO.brandName}</div>
             <div className="receipt-meta">{STORE_INFO.location}</div>
             <div className="receipt-meta">{STORE_INFO.phoneDisplay}</div>

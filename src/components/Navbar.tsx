@@ -38,7 +38,14 @@ export function Navbar() {
               to="/"
               onClick={() => setMenuOpen(false)}
             >
-              {STORE_INFO.brandName}
+              <img
+                src="/images/logo-512.png"
+                alt=""
+                className="logo-brand-nav"
+                width={36}
+                height={36}
+              />
+              <span>{STORE_INFO.brandName}</span>
             </Link>
 
             <button

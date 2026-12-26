@@ -40,6 +40,13 @@ export function AdminLogin() {
   return (
     <div className="admin-login-wrap">
       <div className="admin-login-card">
+        <img
+          src="/images/logo-512.png"
+          alt={STORE_INFO.brandName}
+          className="admin-login-logo"
+          width={72}
+          height={72}
+        />
         <div className="admin-login-brand">{STORE_INFO.brandName}</div>
         <h1 className="admin-login-title mb-4">Admin &amp; POS</h1>
         {mode === "local" && (

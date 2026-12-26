@@ -96,12 +96,24 @@
 }
 
 .judul-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: "Playfair Display", serif;
   font-weight: 700;
   font-size: 1.35rem;
   text-decoration: none;
   color: var(--warna-judul);
   transition: font-size 0.25s var(--ease-halus);
+}
+
+.logo-brand-nav {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: width 0.25s var(--ease-halus), height 0.25s var(--ease-halus);
 }
 
 .tautan-nav {
@@ -142,6 +154,11 @@
 
 .header-menyusut .judul-brand {
   font-size: 1.2rem;
+}
+
+.header-menyusut .logo-brand-nav {
+  width: 30px;
+  height: 30px;
 }
 
 /* Hero */
@@ -244,7 +261,10 @@ footer.footer-editorial {
 }
 
 .footer-brand {
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   font-family: "Playfair Display", serif;
   font-size: 1.45rem;
   font-weight: 700;
@@ -252,6 +272,13 @@ footer.footer-editorial {
   text-decoration: none;
   margin-bottom: 18px;
   transition: color 0.2s ease;
+}
+
+.logo-brand-footer {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 50%;
 }
 
 .footer-brand:hover {

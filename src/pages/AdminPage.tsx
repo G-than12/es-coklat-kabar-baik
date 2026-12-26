@@ -111,7 +111,14 @@ export function AdminPage() {
       <header className="admin-topbar">
         <div className="container d-flex justify-content-between align-items-center gap-3">
           <Link to="/" className="admin-brand">
-            {STORE_INFO.brandName}
+            <img
+              src="/images/logo-512.png"
+              alt=""
+              className="logo-brand-admin"
+              width={32}
+              height={32}
+            />
+            <span>{STORE_INFO.brandName}</span>
           </Link>
 
           <div className="d-flex align-items-center gap-3">

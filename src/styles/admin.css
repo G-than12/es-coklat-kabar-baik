@@ -135,6 +135,15 @@
   box-shadow: var(--bayangan-lembut);
 }
 
+.admin-login-logo {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+}
+
 .admin-login-brand {
   font-size: 0.72rem;
   letter-spacing: 0.18em;
@@ -142,11 +151,13 @@
   color: var(--warna-merah-brand);
   font-weight: 700;
   margin-bottom: 6px;
+  text-align: center;
 }
 
 .admin-login-title {
   font-size: 2rem;
   margin-bottom: 8px;
+  text-align: center;
 }
 
 .admin-login-sub {
@@ -209,11 +220,22 @@
 }
 
 .admin-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-family: "Playfair Display", serif;
   font-weight: 700;
   font-size: 1.28rem;
   color: var(--warna-judul);
   text-decoration: none;
+}
+
+.logo-brand-admin {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .admin-brand:hover {
@@ -1077,6 +1099,15 @@
 .receipt-header {
   text-align: center;
   margin-bottom: 10px;
+}
+
+.receipt-logo {
+  display: block;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 50%;
+  margin: 0 auto 8px;
 }
 
 .receipt-brand {

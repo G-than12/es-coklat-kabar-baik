@@ -15,7 +15,14 @@ export function Footer() {
     <footer className="footer-editorial">
       <div className="container">
         <Link to="/" className="footer-brand">
-          {STORE_INFO.brandName}
+          <img
+            src="/images/logo-512.png"
+            alt=""
+            className="logo-brand-footer"
+            width={56}
+            height={56}
+          />
+          <span>{STORE_INFO.brandName}</span>
         </Link>
 
         <nav className="footer-nav" aria-label="Footer navigation">
